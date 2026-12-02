@@ -42,8 +42,8 @@ The frontend reads focus flags from `GET /api/v1/config` (`clubs_primary`, `wc_p
 | i18n | English + Spanish (`react-i18next`) |
 | Auth | JWT + bcrypt |
 | Push | Web Push / VAPID (optional; `PUSH_NOTIFICATIONS=enabled`) |
-| Data | API-Football (API-Sports) v3 |
-| Deployment | Docker → Render.com (Thruster + Puma) |
+| Data | API-Football (api-sports.io) v3 — free ~100 req/day supported |
+| Deployment | Docker → Render.com free tier (Thruster + Puma) |
 
 ---
 
@@ -102,23 +102,29 @@ Solid Queue runs inside Puma (`config/recurring.yml` in production). Key jobs: `
 # Required
 DATABASE_URL=postgres://...
 RAILS_MASTER_KEY=...                  # decrypts credentials.yml.enc
-RAPIDAPI_KEY=...                      # API-Football (RapidAPI or direct)
+APISPORTS_KEY=...                     # api-sports.io key (FOOTBALL_API_KEY / RAPIDAPI_KEY also accepted)
 
 # Auth & security
 JWT_SECRET=...                        # set a stable value on Render — rotating it logs everyone out
 ADMIN_API_TOKEN=...                   # admin / sync scripts
 ADMIN_SEED_PASSWORD=...               # initial admin password (run bin/rails admin:create_admin)
-ALLOWED_ORIGINS=http://localhost:3000
+ALLOWED_ORIGINS=http://localhost:3000 # production: https://your-app.onrender.com
+
+# Free Render / custom domain
+APP_HOST=your-app.onrender.com        # hostname only; also auto-reads RENDER_EXTERNAL_HOSTNAME
+ALLOWED_HOSTS=                        # optional extra comma-separated hostnames
 
 # App behaviour
 APP_FOCUS=clubs                       # clubs | wc | both
+API_QUOTA_MODE=free                   # free (throttled jobs) | paid (restore aggressive polling)
 PUSH_NOTIFICATIONS=paused             # enabled to activate Web Push
 ASSET_HOST=                           # optional CDN host for static assets (production)
 
 # Ops notes (Render free tier)
 # - Set JWT_SECRET and ADMIN_SEED_PASSWORD as persistent env vars (not generated per deploy).
 # - The app pings /up every 4 min while a tab is open (useKeepAlive) to reduce cold starts.
-# - For 24/7 uptime, use an external pinger on https://www.golazoapp.live/up or upgrade the dyno.
+# - For 24/7 uptime, use an external pinger on https://YOUR_HOST/up or upgrade the dyno.
+# - Free API-Football (~100 req/day): keep API_QUOTA_MODE=free; live sync runs every 30 minutes.
 
 # Web Push (optional)
 VAPID_PUBLIC_KEY=...
@@ -160,15 +166,59 @@ The app is served from **:3000**; Vite assets are proxied via `vite_rails`.
 
 ---
 
-## Deployment (Render.com)
+## Deployment (Fly.io free)
+
+Preferred free host (replaces Render). Config: `fly.toml`.
+
+### One-time setup
 
 ```bash
-bundle exec rails assets:precompile
-bundle exec rails db:migrate
-bundle exec thrust bundle exec puma -C config/puma.rb
+# CLI (if needed)
+curl -L https://fly.io/install.sh | sh
+export PATH="$HOME/.fly/bin:$PATH"
+
+fly auth login
+fly apps create golazo-app --org personal   # skip if app name already taken; edit fly.toml
 ```
 
-Thruster sits in front of Puma for HTTP/2 and compression. All Solid adapters share the Postgres pool — no Redis required.
+**Postgres (free):** create a free DB at [Neon](https://console.neon.tech) or [Supabase](https://supabase.com), copy the connection string, then:
+
+```bash
+# Generate secrets locally
+ruby -e 'require "securerandom"; puts SecureRandom.hex(64)'   # SECRET_KEY_BASE
+ruby -e 'require "securerandom"; puts SecureRandom.hex(32)'   # JWT_SECRET / ADMIN_API_TOKEN
+
+fly secrets set \
+  SECRET_KEY_BASE=... \
+  JWT_SECRET=... \
+  APISPORTS_KEY=... \
+  ADMIN_API_TOKEN=... \
+  DATABASE_URL='postgresql://USER:PASS@HOST/DB?sslmode=require' \
+  APP_HOST=golazo-app.fly.dev \
+  ALLOWED_ORIGINS=https://golazo-app.fly.dev \
+  APP_FOCUS=clubs \
+  API_QUOTA_MODE=free \
+  PUSH_NOTIFICATIONS=paused
+```
+
+Optional: `RAILS_MASTER_KEY` if you have `config/master.key` (SMTP credentials only; not required to boot).
+
+### Deploy
+
+```bash
+fly deploy
+fly status
+fly open
+```
+
+Health check: `https://golazo-app.fly.dev/up`  
+With `min_machines_running = 0` the VM stops when idle (cold start on next request). Set `min_machines_running = 1` only if you accept always-on usage against your free allowance.
+
+### Legacy: Render.com
+
+`render.yaml` remains for reference. Unpaid Render invoices block that account until paid or closed.
+
+When you upgrade to a paid API-Football plan, set `API_QUOTA_MODE=paid` and tighten schedules in `config/recurring.yml` (e.g. live every 30 seconds).
 
 ---
 

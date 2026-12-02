@@ -1,0 +1,38 @@
+# Fly.io app config for Golazo (free-tier friendly).
+# Deploy: fly deploy
+# Secrets: see README "Deployment (Fly.io)"
+
+app = "golazo-app"
+primary_region = "dfw"
+
+[build]
+
+[env]
+  RAILS_ENV = "production"
+  APP_FOCUS = "clubs"
+  API_QUOTA_MODE = "free"
+  PUSH_NOTIFICATIONS = "paused"
+  WEB_CONCURRENCY = "0"
+  RAILS_MAX_THREADS = "3"
+  RAILS_LOG_LEVEL = "info"
+  # Thruster listens on 8080 inside the VM; Fly proxies public HTTPS → this port.
+  PORT = "8080"
+  HTTP_PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    hard_limit = 25
+    soft_limit = 20
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+  cpus = 1

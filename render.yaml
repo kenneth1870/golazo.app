@@ -19,20 +19,34 @@ services:
           property: connectionString
       - key: RAILS_MASTER_KEY
         sync: false        # set manually in Render dashboard
-      - key: RAPIDAPI_KEY
-        sync: false        # set manually in Render dashboard
+      - key: APISPORTS_KEY
+        sync: false        # API-Football key from dashboard.api-football.com (required)
+      - key: APP_HOST
+        sync: false        # e.g. golazo-app.onrender.com (no https://)
       - key: ALLOWED_ORIGINS
-        sync: false        # set to your Render URL once deployed, e.g. https://golazo-app.onrender.com
+        sync: false        # e.g. https://golazo-app.onrender.com
+      - key: ALLOWED_HOSTS
+        sync: false        # optional comma list; RENDER_EXTERNAL_HOSTNAME is auto-added
+      - key: APP_FOCUS
+        value: clubs
+      - key: API_QUOTA_MODE
+        value: free        # set to paid when on a paid API-Football plan
+      - key: PUSH_NOTIFICATIONS
+        value: paused
+      - key: JWT_SECRET
+        sync: false        # stable secret — rotating it logs everyone out
       - key: ADMIN_API_TOKEN
-        sync: false        # Bearer token for the write endpoints; set manually in Render dashboard
+        sync: false        # Bearer token for the write endpoints
+      - key: ADMIN_SEED_PASSWORD
+        sync: false        # initial admin password
       - key: SENTRY_DSN
         sync: false        # optional error monitoring; leave unset to disable
       - key: VAPID_PUBLIC_KEY
-        sync: false        # Web Push VAPID public key — generate with: rails webpush:generate_keys
+        sync: false
       - key: VAPID_PRIVATE_KEY
-        sync: false        # Web Push VAPID private key — keep secret
+        sync: false
       - key: VAPID_SUBJECT
-        sync: false        # mailto: address for push contact, e.g. mailto:you@example.com
+        sync: false
       - key: RAILS_LOG_LEVEL
         value: info
       - key: WEB_CONCURRENCY

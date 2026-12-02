@@ -29,6 +29,9 @@ class ClubStandingsCacheTest < ActiveSupport::TestCase
         assert cached.is_a?(Hash)
         assert_equal "Saprissa", cached["Overall"].first[:team][:name]
         assert_equal 23, cached["Overall"].first[:points]
+
+        ClubStandingsCache.warm_batch!(size: 1)
+        assert_equal 1, Rails.cache.read("club_standings_warm_idx")
       ensure
         Rails.cache = original_cache
       end

@@ -1,36 +1,39 @@
 # Single source of truth for Solid Queue recurring tasks (do not also define
 # these under a dispatcher's `recurring_tasks` in queue.yml — that double-runs
-# them). Production-only on purpose: each run hits the paid RapidAPI, so we
-# don't want them firing during local development.
+# them). Production-only on purpose: each run can hit API-Football.
+#
+# Default schedules target API_QUOTA_MODE=free (~100 req/day):
+#   live every 30m ≈ 48 calls/day; standings daily ≈ 11; room left for traffic.
+# Set API_QUOTA_MODE=paid and tighten the schedules below when on a paid plan.
 production:
   sync_live_scores:
     class: SyncLiveScoresJob
-    schedule: "every 30 seconds"
+    schedule: "every 30 minutes"
     queue: default
 
   sync_today_matches:
     class: SyncTodayMatchesJob
-    schedule: "every 10 minutes"
+    schedule: "every 2 hours"
     queue: default
 
   sync_standings:
     class: SyncStandingsJob
-    schedule: "every 5 minutes"
+    schedule: "every 12 hours"
     queue: default
 
   recalculate_standings:
     class: RecalculateStandingsJob
-    schedule: "every 5 minutes"
+    schedule: "every 30 minutes"
     queue: default
 
   sync_pre_match_data:
     class: SyncPreMatchDataJob
-    schedule: "every 5 minutes"
+    schedule: "every 30 minutes"
     queue: default
 
   pre_match_notifications:
     class: PreMatchNotificationJob
-    schedule: "every 2 minutes"
+    schedule: "every 15 minutes"
     queue: default
 
   prune_solid_cache:
@@ -40,10 +43,10 @@ production:
 
   warm_news_content:
     class: WarmNewsContentJob
-    schedule: "every 15 minutes"
+    schedule: "every 30 minutes"
     queue: default
 
   heal_wc_matches:
     class: ResyncAllWcMatchesJob
-    schedule: "every 3 hours"
+    schedule: "every 12 hours"
     queue: default

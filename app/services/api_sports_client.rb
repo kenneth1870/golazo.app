@@ -4,7 +4,7 @@ class ApiSportsClient
   def initialize
     # Read the key at call-time so a missing var surfaces as a runtime error
     # rather than being permanently nil from the moment the class was loaded.
-    token = ENV["APISPORTS_KEY"].presence
+    token = FootballApiConfig.api_key
     raise "APISPORTS_KEY env var not set" if token.blank?
     @conn = Faraday.new(url: BASE_URL) do |f|
       f.headers["x-apisports-key"] = token

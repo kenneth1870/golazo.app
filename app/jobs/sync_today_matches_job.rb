@@ -5,6 +5,10 @@ class SyncTodayMatchesJob < ApplicationJob
     sync_club_date_caches if AppFocus.clubs_primary?
 
     return if AppFocus.wc_paused?
+    unless FootballApiConfig.configured?
+      Rails.logger.warn("[SyncTodayMatchesJob] Skipping WC sync — APISPORTS_KEY not configured")
+      return
+    end
 
     wc = Competition.find_by(code: "WC")
     if wc && !Match.where(competition: wc).where(kickoff_at: 12.hours.ago..24.hours.from_now).exists?

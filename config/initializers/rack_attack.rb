@@ -1,8 +1,8 @@
 # Rate limiting / throttling for the public API.
 #
-# Several endpoints are thin proxies to the paid RapidAPI (match detail, today,
+# Several endpoints are thin proxies to API-Football (match detail, today,
 # live scores, news, search, standings, scorers). Without throttling a single
-# client can hammer them and run up the bill or exhaust the upstream quota.
+# client can hammer them and exhaust the upstream free/paid quota.
 #
 # Uses Rails.cache as its backing store (Solid Cache in production, shared
 # across processes/instances), so counters are consistent app-wide.

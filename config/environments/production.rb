@@ -55,7 +55,8 @@ Rails.application.configure do
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
   # config.action_mailer.raise_delivery_errors = false
 
-  # Set host to be used by links generated in mailer templates.
+  # Mailer / hosts / Action Cable origins are finalized in
+  # config/initializers/production_hosts.rb from APP_HOST / RENDER_EXTERNAL_HOSTNAME.
   config.action_mailer.default_url_options = { host: "www.golazoapp.live", protocol: "https" }
 
   # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
@@ -77,7 +78,7 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Only accept requests addressed to the real domain (DNS-rebinding protection).
+  # Placeholder — replaced in production_hosts initializer for free Render hosts.
   config.hosts = [
     "golazoapp.live",
     "www.golazoapp.live"
@@ -85,13 +86,10 @@ Rails.application.configure do
   # Allow health checks without a Host header (load-balancer / uptime probes).
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 
-  # Render terminates TLS at its proxy, so the WebSocket handshake Origin header
-  # arrives as https://. Without an explicit allowlist Rails' forgery-protection
-  # check can reject the upgrade and return 403, causing the browser to log
-  # "WebSocket connection failed". Allow both the www and apex variants.
   config.action_cable.allowed_request_origins = [
     "https://www.golazoapp.live",
     "https://golazoapp.live"
   ]
   config.action_cable.url = "wss://www.golazoapp.live/cable"
 end
+

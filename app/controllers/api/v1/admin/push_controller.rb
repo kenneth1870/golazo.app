@@ -26,9 +26,9 @@ module Api
           title     = params[:title].to_s.strip
           body_text = params[:body].to_s.strip
           raw_url   = params[:url].to_s.strip
+          allowed   = FootballApiConfig.app_origins
           url       = if raw_url.start_with?("/") ||
-                         raw_url.start_with?("https://golazoapp.live") ||
-                         raw_url.start_with?("https://www.golazoapp.live")
+                         allowed.any? { |origin| raw_url.start_with?(origin) }
                         raw_url.presence || "/"
           else
                         "/"

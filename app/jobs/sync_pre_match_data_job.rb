@@ -8,6 +8,7 @@ class SyncPreMatchDataJob < ApplicationJob
   # WorldCupSync#sync_external_ids_from_api_football).
   def perform
     return if AppFocus.wc_paused?
+    return unless FootballApiConfig.configured?
 
     window_end = Time.current + 90.minutes
 

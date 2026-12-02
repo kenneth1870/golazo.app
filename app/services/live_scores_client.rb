@@ -84,7 +84,7 @@ class LiveScoresClient
   ].freeze
 
   def initialize
-    key = ENV["APISPORTS_KEY"].presence
+    key = FootballApiConfig.api_key
     raise "APISPORTS_KEY not configured" if key.blank?
 
     @conn = Faraday.new(url: BASE_URL) do |f|

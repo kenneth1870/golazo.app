@@ -1,9 +1,21 @@
 # Warms Rails cache for club league standings (API-Football fallback path).
 class ClubStandingsCache
   CODES = AppFocus::FEATURED_CLUB_CODES.freeze
+  FREE_BATCH_SIZE = 3
 
   def self.warm_all!
     CODES.each { |code| warm!(code) }
+  end
+
+  # Round-robin a few leagues per run to stay under free API quotas.
+  def self.warm_batch!(size: FREE_BATCH_SIZE)
+    return if CODES.empty?
+
+    idx = Rails.cache.fetch("club_standings_warm_idx", expires_in: 7.days) { 0 }.to_i
+    size.times do |offset|
+      warm!(CODES[(idx + offset) % CODES.size])
+    end
+    Rails.cache.write("club_standings_warm_idx", idx + size, expires_in: 7.days)
   end
 
   def self.warm!(competition_code)

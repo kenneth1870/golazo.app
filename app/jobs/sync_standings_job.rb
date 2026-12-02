@@ -4,9 +4,21 @@ class SyncStandingsJob < ApplicationJob
   # Standings only change when a WC match finishes. Skip the API call unless a
   # match is live, kicks off within 2h, or finished within the last ~4h —
   # otherwise the DB-side RecalculateStandingsJob already keeps things current.
+  #
+  # In clubs + free-quota mode, warm a few leagues per run (round-robin) so a
+  # ~100 req/day key is not burned warming all featured leagues at once.
   def perform
+    unless FootballApiConfig.configured?
+      Rails.logger.warn("[SyncStandingsJob] Skipping — APISPORTS_KEY not configured")
+      return
+    end
+
     if AppFocus.wc_paused?
-      ClubStandingsCache.warm_all!
+      if FootballApiConfig.free_quota?
+        ClubStandingsCache.warm_batch!
+      else
+        ClubStandingsCache.warm_all!
+      end
       return
     end
 

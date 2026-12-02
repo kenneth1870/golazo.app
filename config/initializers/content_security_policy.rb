@@ -40,9 +40,9 @@ Rails.application.configure do
       # uses Alpine.js + chartkick inline scripts; those routes are basic-auth
       # protected so end-user XSS risk is unchanged).
       policy.script_src :self, :unsafe_inline
-      policy.connect_src :self, :https,
-                         "wss://www.golazoapp.live",
-                         "wss://golazoapp.live"
+      # 'self' covers same-origin HTTPS + WSS on whatever host we deploy to
+      # (golazoapp.live, *.onrender.com, etc.).
+      policy.connect_src :self, :https
     end
   end
 end

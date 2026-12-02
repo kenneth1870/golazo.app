@@ -16,7 +16,7 @@ module Api
 
       # GET /api/v1/players/:id?season=2026&league=1
       def show
-        api_key = ENV["APISPORTS_KEY"].presence
+        api_key = FootballApiConfig.api_key
         return render json: player_not_found unless api_key
 
         player_id = params[:id]
@@ -130,7 +130,7 @@ module Api
 
       def api_conn
         @api_conn ||= Faraday.new("https://v3.football.api-sports.io") do |f|
-          f.headers["x-apisports-key"] = ENV["APISPORTS_KEY"]
+          f.headers["x-apisports-key"] = FootballApiConfig.api_key
           f.adapter Faraday.default_adapter
         end
       end

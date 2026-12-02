@@ -116,7 +116,7 @@ module Api
       # Fetches squad from API-Sports v3, cached for 24h
       def squad
         team = Team.find(params[:id])
-        api_key = ENV["APISPORTS_KEY"].presence
+        api_key = FootballApiConfig.api_key
 
         unless api_key && team.external_id.present?
           return render json: { players: [], coach: nil }

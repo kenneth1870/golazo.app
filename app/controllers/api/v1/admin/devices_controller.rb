@@ -122,7 +122,8 @@ module Api
 
         def safe_url(raw)
           raw = raw.to_s.strip
-          if raw.start_with?("/", "https://golazoapp.live", "https://www.golazoapp.live")
+          allowed = FootballApiConfig.app_origins
+          if raw.start_with?("/") || allowed.any? { |origin| raw.start_with?(origin) }
             raw.presence || "/"
           else
             "/"
