@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import SafeImg from "../../components/SafeImg"
 import { fetchJson } from "../../utils/fetchJson"
 import FirstScorerOdds from "./FirstScorerOdds"
+import { useAppFocus } from "../../hooks/useAppFocus"
 
 function FormCharPill({ result }) {
   const styles = {
@@ -86,12 +87,13 @@ export function ComparisonBar({ label, home, away }) {
   )
 }
 
-export function InjuriesSection({ fixtureId, homeName, awayName }) {
+export function InjuriesSection({ fixtureId, homeName, awayName, enabled = true }) {
   const { t } = useTranslation()
   const [injuries, setInjuries] = useState(null)
   const [error, setError] = useState(false)
 
   const load = useCallback(() => {
+    if (!enabled) return Promise.resolve()
     const apiId = String(fixtureId).replace(/^ext-/, "")
     setError(false)
     return fetchJson(`/api/v1/fixture_injuries/${apiId}`)
@@ -104,9 +106,11 @@ export function InjuriesSection({ fixtureId, homeName, awayName }) {
         setInjuries(Array.isArray(d) && d.length ? d : [])
       })
       .catch(() => { setInjuries(null); setError(true) })
-  }, [fixtureId])
+  }, [fixtureId, enabled])
 
   useEffect(() => { load() }, [load])
+
+  if (!enabled) return null
 
   if (error) {
     return (
@@ -170,13 +174,20 @@ export function InjuriesSection({ fixtureId, homeName, awayName }) {
 export default function MatchPreviewPanel({ fixtureId, homeName, awayName, h2h, t }) {
   const [pred, setPred]       = useState(null)
   const [loading, setLoading] = useState(true)
+  const { free_quota: freeQuota = true } = useAppFocus()
 
   useEffect(() => {
+    if (freeQuota) {
+      setPred(null)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
     fetchJson(`/api/v1/fixture_predictions/${fixtureId}`)
       .then(({ data: d, ok }) => setPred(ok && d?.percent ? d : null))
       .catch(() => {})
       .finally(() => setLoading(false))
-  }, [fixtureId])
+  }, [fixtureId, freeQuota])
 
   if (loading) return (
     <div style={{ padding: "20px 0" }}>
@@ -189,11 +200,13 @@ export default function MatchPreviewPanel({ fixtureId, homeName, awayName, h2h, 
   if (!pred) return (
     <div style={{ paddingBottom: 8 }}>
       <H2HPreviewSection h2h={h2h} homeName={homeName} awayName={awayName} t={t} />
-      <InjuriesSection fixtureId={fixtureId} homeName={homeName} awayName={awayName} />
-      <div className="empty-state" style={{ paddingTop: 20 }}>
-        <div className="empty-state__icon">🔮</div>
-        <h3>{t("match.noPrediction")}</h3>
-      </div>
+      <InjuriesSection fixtureId={fixtureId} homeName={homeName} awayName={awayName} enabled={!freeQuota} />
+      {!freeQuota && (
+        <div className="empty-state" style={{ paddingTop: 20 }}>
+          <div className="empty-state__icon">🔮</div>
+          <h3>{t("match.noPrediction")}</h3>
+        </div>
+      )}
     </div>
   )
 
@@ -211,7 +224,7 @@ export default function MatchPreviewPanel({ fixtureId, homeName, awayName, h2h, 
     <div style={{ paddingBottom: 8 }}>
       <RecentFormSection homeName={homeName} awayName={awayName} homeForm={pred.home_form} awayForm={pred.away_form} t={t} />
       <H2HPreviewSection h2h={h2h} homeName={homeName} awayName={awayName} t={t} />
-      <InjuriesSection fixtureId={fixtureId} homeName={homeName} awayName={awayName} />
+      <InjuriesSection fixtureId={fixtureId} homeName={homeName} awayName={awayName} enabled={!freeQuota} />
       {/* Win probability */}
       <div className="match-section" style={{ marginBottom: 20 }}>
         <div className="match-section__title">{t("match.winProbability")}</div>

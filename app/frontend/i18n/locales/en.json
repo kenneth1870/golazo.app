@@ -792,6 +792,8 @@
     "searchResultTeam": "{{name}}",
     "searchResultPlayer": "{{name}}",
     "viewLeague": "View {{name}}",
-    "reactWith": "React with {{label}}"
+    "reactWith": "React with {{label}}",
+    "prevDay": "Previous day",
+    "nextDay": "Next day"
   }
 }

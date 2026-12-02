@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react"
 import { fetchJson } from "../../utils/fetchJson"
+import { useAppFocus } from "../../hooks/useAppFocus"
 
 export default function FirstScorerOdds({ fixtureId, t }) {
   const [scorers, setScorers] = useState(null)
+  const { free_quota: freeQuota = true } = useAppFocus()
 
   useEffect(() => {
-    if (!fixtureId) return
+    if (!fixtureId || freeQuota) return
     setScorers(null)
     let cancelled = false
     fetchJson(`/api/v1/fixture_odds/${fixtureId}`)
@@ -21,9 +23,9 @@ export default function FirstScorerOdds({ fixtureId, t }) {
       })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [fixtureId])
+  }, [fixtureId, freeQuota])
 
-  if (!scorers?.length) return null
+  if (freeQuota || !scorers?.length) return null
 
   return (
     <div className="match-section" style={{ marginTop: 20 }}>

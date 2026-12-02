@@ -10,12 +10,10 @@ import { usePageMeta } from "../hooks/usePageMeta"
 import { useStructuredData } from "../hooks/useStructuredData"
 import { formatKickoff } from "../hooks/useLocalTime"
 import { translateTeam } from "../i18n/teamNames"
-import { translateLeague, competitionRegion } from "../i18n/leagueNames"
 import FlagImg from "../components/FlagImg"
 import { clubTeamPath, clubTeamSlug } from "../utils/clubTeamPath"
 import { matchKey, matchTeamName } from "../utils/matchTeamName"
 import { navIdFor, navigateToMatch } from "../utils/matchDetailCache"
-import { sortCompetitionGroups } from "../utils/leagueOrder"
 import Hero from "../components/Hero"
 import MatchRow from "../components/MatchRow"
 import FavoriteTeamPicker from "../components/FavoriteTeamPicker"
@@ -30,7 +28,7 @@ import { useLiveScoresChannel } from "../hooks/useLiveScoresChannel"
 import { useVisiblePolling } from "../hooks/useVisiblePolling"
 import { attachNewsPrefetch } from "../utils/newsPrefetch"
 
-function useTodayFeed(wcOnly = false) {
+function useTodayFeed(wcOnly = false, { freeQuota = true } = {}) {
   const [todayMatches, setTodayMatches] = useState([])
   const [upcomingPreview, setUpcomingPreview] = useState([])
   const [loading, setLoading] = useState(true)
@@ -76,7 +74,7 @@ function useTodayFeed(wcOnly = false) {
   loadRef.current = load
 
   const hasLive = todayMatches.some(m => m.status === "live")
-  useVisiblePolling(() => loadRef.current?.(), hasLive ? 30_000 : 300_000, [hasLive])
+  useVisiblePolling(() => loadRef.current?.(), hasLive ? (freeQuota ? 180_000 : 30_000) : 300_000, [hasLive, freeQuota])
 
   useEffect(() => {
     load()
@@ -296,335 +294,6 @@ function FavoriteTeamCard({ fav, upcomingMatches, navigate, t, clubsPrimary = fa
   )
 }
 
-const STATUS_ORDER = { live: 0, finished: 1, scheduled: 2 }
-
-function groupMatchesByCompetition(matches) {
-  const map = new Map()
-  for (const m of matches) {
-    const key = m.competition?.code ?? m.competition?.name ?? "other"
-    if (!map.has(key)) map.set(key, [])
-    map.get(key).push(m)
-  }
-  return sortCompetitionGroups([...map.values()].map(items =>
-    [ ...items ].sort((a, b) => {
-      const sa = STATUS_ORDER[a.status] ?? 3
-      const sb = STATUS_ORDER[b.status] ?? 3
-      return sa - sb || new Date(a.kickoff_at || 0) - new Date(b.kickoff_at || 0)
-    })
-  ))
-}
-
-function CompetitionGroupHeader({ match, navigate, i18n }) {
-  const comp = match?.competition
-  if (!comp) return null
-  const code = comp.code
-  const canNav = code && !String(code).match(/^\d+$/)
-  const leagueName = translateLeague(comp.name, i18n.language) ?? comp.name
-  const regionLabel = competitionRegion(comp, i18n.language)
-
-  return (
-    <div
-      role={canNav ? "button" : undefined}
-      tabIndex={canNav ? 0 : undefined}
-      onClick={canNav ? () => navigate(`/leagues/${code}`) : undefined}
-      onKeyDown={canNav ? (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault()
-          navigate(`/leagues/${code}`)
-        }
-      } : undefined}
-      style={{
-        display: "flex", alignItems: "center", gap: 8,
-        padding: "10px 14px", background: "var(--surface2)",
-        borderBottom: "1px solid var(--border)",
-        cursor: canNav ? "pointer" : "default",
-      }}
-    >
-      <FlagImg src={comp.logo} name={comp.name} size={18} className="logo-sm" />
-      <span style={{ fontWeight: 800, fontSize: ".72rem", color: "var(--text)", flex: 1 }}>
-        {leagueName}
-      </span>
-      {regionLabel && (
-        <span style={{ fontSize: ".62rem", color: "var(--muted)" }}>
-          {regionLabel}
-        </span>
-      )}
-      {canNav && <span style={{ color: "var(--muted)", fontSize: ".7rem" }}>→</span>}
-    </div>
-  )
-}
-
-// ─── Today's matches strip ────────────────────────────────────────────────────
-function TodayFeedSkeleton() {
-  return (
-    <div style={{ marginBottom: 8 }}>
-      <div className="loading-shimmer" style={{ height: 14, width: 120, borderRadius: 6, marginBottom: 10 }} />
-      <div style={{ background: "var(--surface)", borderRadius: 12, overflow: "hidden", border: "1px solid var(--border)" }}>
-        {[0, 1, 2, 3].map(i => (
-          <div key={i} style={{ padding: "14px 16px", borderBottom: i < 3 ? "1px solid var(--border)" : "none" }}>
-            <div className="loading-shimmer" style={{ height: 36, borderRadius: 8 }} />
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/** Compact live teaser on Home — full day browse lives on /scores/today */
-function HomeLiveTeaser({ todayMatches, loading = false, error = false, onRetry, navigate, t }) {
-  if (loading) return <TodayFeedSkeleton />
-
-  const live = (todayMatches || []).filter(m => m.status === "live").slice(0, 5)
-  const errorBanner = error && (
-    <div style={{ textAlign: "center", color: "var(--muted)", fontSize: "0.82rem", marginBottom: 12 }}>
-      {t("error.tryAgain", "Couldn't load matches. Check your connection.")}
-      <button onClick={onRetry} style={{ marginLeft: 8, background: "none", border: "none", color: "var(--accent)", cursor: "pointer", fontSize: "0.82rem", textDecoration: "underline" }}>
-        {t("error.retry", "Retry")}
-      </button>
-    </div>
-  )
-
-  return (
-    <div style={{ marginBottom: 8 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, gap: 8 }}>
-        <div style={{ fontWeight: 900, fontSize: "1rem", color: "var(--text)" }}>
-          {live.length > 0 ? t("scores.liveNow", "Live now") : t("scores.tabToday", "Today")}
-        </div>
-        <Link to={live.length > 0 ? "/scores/live" : "/scores/today"} style={{ fontSize: ".72rem", fontWeight: 700, color: "var(--accent)", textDecoration: "none", whiteSpace: "nowrap" }}>
-          {t("home.viewAll")}
-        </Link>
-      </div>
-      {errorBanner}
-      {live.length > 0 ? (
-        <div style={{ background: "rgba(238,30,70,.06)", borderRadius: 12, overflow: "hidden", border: "1px solid rgba(238,30,70,.2)" }}>
-          {live.map((m, i) => (
-            <div key={m.id ?? m.external_id ?? i} style={{ borderBottom: i < live.length - 1 ? "1px solid rgba(238,30,70,.12)" : "none" }}>
-              <MatchRow match={m} showDate={false} onClick={() => navigateToMatch(navigate, m)} />
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div style={{
-          background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12,
-          padding: "14px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
-        }}>
-          <span style={{ color: "var(--muted)", fontSize: ".82rem" }}>
-            {t("scores.noLiveNow", "No live matches right now — browse today's fixtures.")}
-          </span>
-          <Link to="/scores/today" className="btn btn-outline-light btn-sm">{t("time.today", "Today")}</Link>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function TodayMatchesSection({ todayMatches, upcomingPreview = [], loading = false, error = false, onRetry, navigate, t, clubsPrimary = false, favoriteTeamNames = [] }) {
-  const { i18n } = useTranslation()
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
-  const todayLabel = new Date().toLocaleDateString(i18n.language || undefined, {
-    weekday: "long", month: "long", day: "numeric", timeZone: tz,
-  })
-
-  if (loading) return <TodayFeedSkeleton />
-
-  const errorBanner = error && (
-    <div style={{ textAlign: "center", color: "var(--muted)", fontSize: "0.82rem", marginBottom: 12 }}>
-      {t("error.tryAgain", "Couldn't load matches. Check your connection.")}
-      <button onClick={onRetry} style={{ marginLeft: 8, background: "none", border: "none", color: "var(--accent)", cursor: "pointer", fontSize: "0.82rem", textDecoration: "underline" }}>
-        {t("error.retry", "Retry")}
-      </button>
-    </div>
-  )
-
-  const all = [...(todayMatches || [])]
-    .sort((a, b) => new Date(a.kickoff_at || a.kickoff) - new Date(b.kickoff_at || b.kickoff))
-  const live      = all.filter(m => m.status === "live")
-  const rest      = all.filter(m => m.status !== "live")
-
-  const yourMatchKeys = clubsPrimary && favoriteTeamNames.length > 0
-    ? new Set(
-        rest
-          .filter(m =>
-            favoriteTeamNames.some(name =>
-              matchTeamName(m.home_team?.name, name, i18n.language) ||
-              matchTeamName(m.away_team?.name, name, i18n.language)
-            )
-          )
-          .map(matchKey)
-          .filter(Boolean)
-      )
-    : null
-
-  const restForGroups = yourMatchKeys?.size
-    ? rest.filter(m => !yourMatchKeys.has(matchKey(m)))
-    : rest
-
-  const liveCount = live.length
-  const restGroups = groupMatchesByCompetition(restForGroups)
-  const previewDayLabel = upcomingPreview[0]?.kickoff_at
-    ? new Date(upcomingPreview[0].kickoff_at).toLocaleDateString(i18n.language || undefined, {
-        weekday: "long", month: "short", day: "numeric",
-      })
-    : null
-
-  const sectionHeader = (count) => (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, gap: 8 }}>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontWeight: 900, fontSize: "1rem", color: "var(--text)" }}>
-          {t("scores.tabToday", "Today")}
-        </div>
-        <div style={{ fontSize: ".72rem", color: "var(--muted)", marginTop: 2 }}>
-          {todayLabel}
-          {count > 0 && (
-            <span> · {t("time.matchCount", { count, defaultValue: "{{count}} matches" })}</span>
-          )}
-        </div>
-      </div>
-      <Link
-        to="/scores/today"
-        style={{ fontSize: ".72rem", fontWeight: 700, color: "var(--accent)", textDecoration: "none", whiteSpace: "nowrap", flexShrink: 0 }}
-      >
-        {t("home.viewAll")}
-      </Link>
-    </div>
-  )
-
-  const renderMatchGroups = (groups, { limit } = {}) => {
-    let shown = 0
-    const cap = limit ?? Infinity
-    return groups.map((group, gi) => {
-      if (shown >= cap) return null
-      const slice = group.slice(0, cap - shown)
-      shown += slice.length
-      return (
-        <div
-          key={`${group[0]?.competition?.code ?? gi}-${gi}`}
-          style={{
-            background: "var(--surface)", borderRadius: 12, overflow: "hidden",
-            border: "1px solid var(--border)", marginBottom: gi < groups.length - 1 ? 10 : 0,
-          }}
-        >
-          <CompetitionGroupHeader match={group[0]} navigate={navigate} i18n={i18n} />
-          {slice.map((m, i) => (
-            <div key={m.id} style={{ borderBottom: i < slice.length - 1 ? "1px solid var(--border)" : "none" }}>
-              <MatchRow match={m} showDate={false} onClick={() => navigateToMatch(navigate, m)} />
-            </div>
-          ))}
-        </div>
-      )
-    })
-  }
-
-  if (all.length === 0 && upcomingPreview.length === 0) {
-    return (
-      <>
-        {sectionHeader(0)}
-        {errorBanner}
-        {!error && (
-          <EmptyState
-            icon="📅"
-            title={t("scores.noMatchesToday", "No matches today")}
-            description={clubsPrimary ? t("home.liveScoresWorldwide") : t("scores.wcSubtitle")}
-            action={
-              <Link to="/scores/today" className="btn btn-primary btn-sm" style={{ marginTop: 8 }}>
-                {t("scores.tabToday", "Today")}
-              </Link>
-            }
-          />
-        )}
-      </>
-    )
-  }
-
-  if (all.length === 0 && upcomingPreview.length > 0) {
-    return (
-      <div style={{ marginBottom: 8 }}>
-        {sectionHeader(0)}
-        <EmptyState
-          icon="📅"
-          title={t("scores.noMatchesToday", "No matches today")}
-          description={t("scores.tryDifferent", "Try another date")}
-        />
-        <div style={{ marginTop: 16 }}>
-          <div style={{
-            display: "flex", alignItems: "center", gap: 8,
-            padding: "0 4px 10px",
-            fontSize: "0.72rem", fontWeight: 800, color: "var(--accent)",
-            textTransform: "uppercase", letterSpacing: 1,
-          }}>
-            {`${t("home.upcomingMatches")}${previewDayLabel ? ` — ${previewDayLabel}` : ""}`}
-          </div>
-          <div style={{ background: "var(--surface)", borderRadius: 12, overflow: "hidden", border: "1px solid var(--border)" }}>
-            {upcomingPreview.slice(0, 6).map((m, i) => (
-              <div key={m.id} style={{ borderBottom: i < Math.min(upcomingPreview.length, 6) - 1 ? "1px solid var(--border)" : "none" }}>
-                <MatchRow match={m} showDate onClick={() => navigateToMatch(navigate, m)} />
-              </div>
-            ))}
-          </div>
-          <div style={{ textAlign: "center", marginTop: 12 }}>
-            <Link to="/scores/today" className="btn btn-outline-light btn-sm">
-              {t("home.fullSchedule")}
-            </Link>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div style={{ marginBottom: 8 }}>
-      {sectionHeader(all.length)}
-      {errorBanner}
-      {/* ── LIVE NOW banner — only shown when matches are in progress ── */}
-      {liveCount > 0 && (
-        <div style={{ marginBottom: 12 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-              <span className="live-dot" />
-              <span style={{ fontWeight: 900, fontSize: ".82rem", color: "var(--accent)", letterSpacing: ".04em" }}>
-                {t("scores.liveNow")}
-              </span>
-              <span style={{ fontSize: ".68rem", color: "var(--muted)" }}>
-                · {liveCount} {liveCount === 1 ? t("scores.match") : t("scores.matches")}
-              </span>
-            </div>
-          </div>
-          <div style={{ background: "rgba(238,30,70,.06)", borderRadius: 12, overflow: "hidden", border: "1px solid rgba(238,30,70,.2)" }}>
-            {live.map((m, i) => (
-              <div key={m.id} style={{ borderBottom: i < live.length - 1 ? "1px solid rgba(238,30,70,.12)" : "none" }}>
-                <MatchRow
-                  match={m}
-                  showDate={false}
-                  onClick={() => navigateToMatch(navigate, m)}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ── Today (non-live), grouped by competition ── */}
-      {restForGroups.length > 0 && (
-        <div>
-          {renderMatchGroups(restGroups, { limit: 8 })}
-          {restForGroups.length > 8 && (
-            <Link
-              to="/scores/today"
-              style={{
-                display: "block", width: "100%", marginTop: 10, textAlign: "center",
-                background: "var(--surface2)", border: "1px solid var(--border)", color: "var(--muted)",
-                borderRadius: 8, padding: "9px", fontSize: ".72rem", fontWeight: 700, textDecoration: "none",
-              }}
-            >
-              {t("home.moreMatches", { count: restForGroups.length - 8 })}
-            </Link>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
 // ─── Your matches (followed teams) ────────────────────────────────────────────
 function YourMatchesSection({ todayMatches, favoriteTeamNames, navigate, t, excludeLive = false }) {
   const { i18n } = useTranslation()
@@ -732,7 +401,7 @@ export default function HomePage() {
   const liveCountGlobal = useLiveCount()
   const [fav]      = useFavoriteTeam()
   const { favoriteCompetitions, favoriteTeamNames } = useFavorites()
-  const { clubs_primary: clubsPrimary, wc_paused: wcPaused = true } = useAppFocus()
+  const { clubs_primary: clubsPrimary, wc_paused: wcPaused = true, free_quota: freeQuota = true } = useAppFocus()
 
   usePageMeta(
     clubsPrimary ? t("home.metaTitleClubs") : t("home.metaTitleWC"),
@@ -756,7 +425,7 @@ export default function HomePage() {
     enabled: !clubsPrimary,
   })
   useLiveScoresChannel(patchLiveScore)
-  const { todayMatches, upcomingPreview, loading: todayLoading, todayError, todayStale, retryToday } = useTodayFeed(!clubsPrimary)
+  const { todayMatches, upcomingPreview, loading: todayLoading, todayError, todayStale, retryToday } = useTodayFeed(!clubsPrimary, { freeQuota })
   const todayLiveCount = useMemo(
     () => todayMatches.filter(m => m.status === "live").length,
     [todayMatches]

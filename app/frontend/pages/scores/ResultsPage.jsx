@@ -162,7 +162,7 @@ export default function ResultsPage() {
         <OfflineBanner stale={stale} onRetry={() => load(date, true)} />
 
         <div className="d-flex align-items-center justify-content-between mb-4" style={{ gap: 12 }}>
-          <button type="button" className="btn-nav" onClick={() => setDate(d => addDays(d, -1))}>←</button>
+          <button type="button" className="btn-nav" onClick={() => setDate(d => addDays(d, -1))} aria-label={t("a11y.prevDay", "Previous day")}>←</button>
           <div style={{ textAlign: "center" }}>
             <div style={{ fontWeight: 600, fontSize: "1rem" }}>{label}</div>
             <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{toISO(date)}</div>
@@ -173,6 +173,7 @@ export default function ResultsPage() {
             onClick={() => setDate(d => addDays(d, 1))}
             disabled={toISO(date) >= today}
             style={{ opacity: toISO(date) >= today ? 0.3 : 1 }}
+            aria-label={t("a11y.nextDay", "Next day")}
           >→</button>
         </div>
 

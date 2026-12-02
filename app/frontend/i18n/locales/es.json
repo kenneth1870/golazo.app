@@ -793,6 +793,8 @@
     "searchResultTeam": "{{name}}",
     "searchResultPlayer": "{{name}}",
     "viewLeague": "Ver {{name}}",
-    "reactWith": "Reaccionar con {{label}}"
+    "reactWith": "Reaccionar con {{label}}",
+    "prevDay": "Día anterior",
+    "nextDay": "Día siguiente"
   }
 }

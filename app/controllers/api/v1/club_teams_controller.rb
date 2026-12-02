@@ -6,6 +6,25 @@ module Api
       # Free tier: only a few leagues, prefer cache, fetch at most 2 cold leagues.
       ONBOARDING_CODES = %w[CRC LMX PL LAL].freeze
 
+      # Offline-friendly picker seed so onboarding never hangs on empty API cache.
+      SEED_TEAMS = [
+        { id: "Deportivo Saprissa", name: "Deportivo Saprissa", league_code: "CRC", flag_url: nil, code: "SAP", group: nil },
+        { id: "LD Alajuelense", name: "LD Alajuelense", league_code: "CRC", flag_url: nil, code: "ALA", group: nil },
+        { id: "Club Sport Herediano", name: "Club Sport Herediano", league_code: "CRC", flag_url: nil, code: "HER", group: nil },
+        { id: "Club America", name: "Club America", league_code: "LMX", flag_url: nil, code: "AME", group: nil },
+        { id: "CF Monterrey", name: "CF Monterrey", league_code: "LMX", flag_url: nil, code: "MON", group: nil },
+        { id: "Tigres UANL", name: "Tigres UANL", league_code: "LMX", flag_url: nil, code: "TIG", group: nil },
+        { id: "Chivas Guadalajara", name: "Chivas Guadalajara", league_code: "LMX", flag_url: nil, code: "CHI", group: nil },
+        { id: "Manchester City", name: "Manchester City", league_code: "PL", flag_url: nil, code: "MCI", group: nil },
+        { id: "Arsenal", name: "Arsenal", league_code: "PL", flag_url: nil, code: "ARS", group: nil },
+        { id: "Liverpool", name: "Liverpool", league_code: "PL", flag_url: nil, code: "LIV", group: nil },
+        { id: "Real Madrid", name: "Real Madrid", league_code: "LAL", flag_url: nil, code: "RMA", group: nil },
+        { id: "FC Barcelona", name: "FC Barcelona", league_code: "LAL", flag_url: nil, code: "BAR", group: nil },
+        { id: "Atletico Madrid", name: "Atletico Madrid", league_code: "LAL", flag_url: nil, code: "ATM", group: nil },
+        { id: "Inter Miami", name: "Inter Miami", league_code: "MLS", flag_url: nil, code: "MIA", group: nil },
+        { id: "LAFC", name: "LAFC", league_code: "MLS", flag_url: nil, code: "LAF", group: nil }
+      ].freeze
+
       def index
         teams = []
         seen  = Set.new
@@ -36,11 +55,16 @@ module Api
           end
         end
 
+        # Prefer API/cache teams; fall back to seed so onboarding always works.
+        if teams.empty?
+          maybe_warm_onboarding_standings!
+          teams = SEED_TEAMS.map(&:dup)
+        end
+
         render json: teams.sort_by { |t| t[:name].to_s.downcase }
       rescue StandardError => e
         Rails.logger.error("[ClubTeamsController#index] #{e.message}")
-        # Always 200 so onboarding can show empty/retry instead of hanging on "loading"
-        render json: []
+        render json: SEED_TEAMS.map(&:dup)
       end
 
       def show
@@ -94,6 +118,16 @@ module Api
 
       def index_codes
         FootballApiConfig.free_quota? ? ONBOARDING_CODES : AppFocus::FEATURED_CLUB_CODES
+      end
+
+      # One warm pass per hour so seed is temporary, not permanent.
+      def maybe_warm_onboarding_standings!
+        return unless FootballApiConfig.configured?
+        return unless Rails.cache.write("club_teams_warm_once", true, expires_in: 1.hour, unless_exist: true)
+
+        ClubStandingsCache.warm_batch!(size: 2)
+      rescue => e
+        Rails.logger.warn("[ClubTeamsController] warm skipped: #{e.message}")
       end
 
       def find_standing(code, slug)

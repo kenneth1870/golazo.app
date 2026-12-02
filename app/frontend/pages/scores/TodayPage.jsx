@@ -286,7 +286,7 @@ function TodayEmptyState({ label, t }) {
 // ─── Main page ────────────────────────────────────────
 export default function TodayPage() {
   const { t, i18n } = useTranslation()
-  const { clubs_primary: clubsPrimary } = useAppFocus()
+  const { clubs_primary: clubsPrimary, free_quota: freeQuota = true } = useAppFocus()
   usePageMeta(
     t("time.today"),
     clubsPrimary
@@ -423,8 +423,8 @@ export default function TodayPage() {
   const isTodaySelected = toISO(selected) === toISO(new Date())
   useVisiblePolling(
     () => load(selected),
-    hasLive ? 30_000 : (isTodaySelected ? 300_000 : null),
-    [selected, load, hasLive, isTodaySelected]
+    hasLive ? (freeQuota ? 180_000 : 30_000) : (isTodaySelected ? 300_000 : null),
+    [selected, load, hasLive, isTodaySelected, freeQuota]
   )
 
   // Patch a single row in-place from a live_scores push — no re-fetch.

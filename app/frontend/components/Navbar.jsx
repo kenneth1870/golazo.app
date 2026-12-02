@@ -11,6 +11,7 @@ import ThemeToggle from "./ThemeToggle"
 import { dismissOverlayProps } from "../utils/dismissOverlay"
 import PreferencesSheet from "./PreferencesSheet"
 import { loadPushScope } from "../utils/pushScope"
+import { useFocusTrap } from "../hooks/useFocusTrap"
 
 const GROUPS = Array.from({ length: 12 }, (_, i) => String.fromCharCode(65 + i))
 
@@ -208,6 +209,7 @@ export default function Navbar() {
   const [prefsOpen, setPrefsOpen]   = useState(false)
   const [expanded, setExpanded]     = useState({})
   const searchTriggerRef = useRef(null)
+  const drawerRef = useFocusTrap(drawerOpen)
 
   const openSearch = useCallback((e) => {
     searchTriggerRef.current = e.currentTarget
@@ -219,6 +221,16 @@ export default function Navbar() {
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? "hidden" : ""
     return () => { document.body.style.overflow = "" }
+  }, [drawerOpen])
+
+  useEffect(() => {
+    if (!drawerOpen) return
+    const main = document.querySelector(".site-wrap > main")
+    const footer = document.querySelector(".site-wrap > footer")
+    const bottom = document.querySelector(".bottom-nav")
+    const inerted = [main, footer, bottom].filter(Boolean)
+    inerted.forEach(el => { el.inert = true })
+    return () => inerted.forEach(el => { el.inert = false })
   }, [drawerOpen])
 
   useEffect(() => {
@@ -259,7 +271,14 @@ export default function Navbar() {
       {drawerOpen && <div className="mobile-overlay" {...dismissOverlayProps(() => setDrawerOpen(false), t("a11y.close"))} />}
 
       {/* Mobile drawer */}
-      <div className={`site-mobile-menu${drawerOpen ? " mobile-menu-open" : ""}`}>
+      <div
+        ref={drawerRef}
+        className={`site-mobile-menu${drawerOpen ? " mobile-menu-open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("a11y.openMenu", "Menu")}
+        aria-hidden={!drawerOpen}
+      >
         {/* Drawer header */}
         <div className="site-mobile-menu-header">
           <Link to="/" style={{ flex: 1, textDecoration: "none", display: "flex", alignItems: "center", gap: 9 }}>

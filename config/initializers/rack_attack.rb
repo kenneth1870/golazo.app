@@ -25,6 +25,11 @@ class Rack::Attack
     /api/v1/all_leagues
     /api/v1/fixtures
     /api/v1/results
+    /api/v1/club_teams
+    /api/v1/fixture_predictions
+    /api/v1/fixture_odds
+    /api/v1/fixture_injuries
+    /api/v1/fixture_ratings
   ].freeze
 
   def self.api_request?(req)

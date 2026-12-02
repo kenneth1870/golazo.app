@@ -39,6 +39,13 @@ class SyncTodayMatchesJob < ApplicationJob
   end
 
   def sync_club_date_caches
+    # Free tier: keep warm date caches instead of busting every run (TTLs already
+    # stretch to ~20m). Paid: bust so SyncToday always pulls fresh fixtures.
+    if FootballApiConfig.free_quota?
+      Rails.logger.info("[SyncTodayMatchesJob] Skipping club date cache bust (free quota)")
+      return
+    end
+
     [ Date.today, Date.today - 1 ].each { |d| LiveScoresCache.bust_date!(d) }
     Rails.logger.info("[SyncTodayMatchesJob] Busted club date caches")
   end

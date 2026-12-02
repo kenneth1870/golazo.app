@@ -169,20 +169,29 @@ module ApiMatchNormalizer
   end
 
   FIXTURE_REFRESH_CAP = 8
+  FIXTURE_REFRESH_CAP_FREE = 2
   RESULTS_REFRESH_CAP = 4
+  RESULTS_REFRESH_CAP_FREE = 1
   REFRESH_TIME_BUDGET_SEC = 4.0
 
+  def fixture_refresh_cap
+    FootballApiConfig.free_quota? ? FIXTURE_REFRESH_CAP_FREE : FIXTURE_REFRESH_CAP
+  end
+
   # Reconcile stale date-list rows against the live feed + per-fixture lookup.
-  def refresh_club_fixtures(matches, include_live: true, refresh_cap: FIXTURE_REFRESH_CAP)
+  def refresh_club_fixtures(matches, include_live: true, refresh_cap: nil)
     return matches unless AppFocus.clubs_primary?
 
-    overlay_club_live_scores(matches, include_live: include_live, refresh_cap: refresh_cap)
+    cap = refresh_cap.nil? ? fixture_refresh_cap : refresh_cap
+    cap = [cap, FIXTURE_REFRESH_CAP_FREE].min if FootballApiConfig.free_quota?
+    overlay_club_live_scores(matches, include_live: include_live, refresh_cap: cap)
   rescue => e
     Rails.logger.error("[ApiMatchNormalizer] refresh_club_fixtures: #{e.message}")
     matches
   end
 
-  def overlay_club_live_scores(matches, include_live: true, refresh_cap: FIXTURE_REFRESH_CAP)
+  def overlay_club_live_scores(matches, include_live: true, refresh_cap: nil)
+    refresh_cap = fixture_refresh_cap if refresh_cap.nil?
     client      = LiveScoresClient.new
     live_by_ext = if include_live
       client.live_matches.index_by { |m| m[:external_id].to_s }
