@@ -47,7 +47,9 @@
     "teams": "Teams",
     "leagues": "Leagues",
     "addTeams": "Add clubs",
-    "remove": "Remove"
+    "remove": "Remove",
+    "manage": "Manage",
+    "emptyHint": "Add clubs below to personalize For you, alerts, and My Teams."
   },
   "hero": {
     "title": "Live Football Scores, Stats & News",
@@ -124,10 +126,15 @@
     "agoMinutes": "{{count}} min",
     "agoHours": "{{count}} h",
     "agoDays": "{{count}} d",
-    "agoJustNow": "< 1m"
+    "agoJustNow": "< 1m",
+    "daysShort": "days",
+    "hoursShort": "hr",
+    "minutesShort": "min",
+    "secondsShort": "sec"
   },
   "scores": {
     "liveNow": "Live Now",
+    "noLiveNow": "No live matches right now — browse today's fixtures.",
     "results": "Results",
     "upcomingFixtures": "Next Matches",
     "allLeaguesLive": "All Leagues — Live Now ({{count}})",
@@ -277,6 +284,8 @@
     "h2hSummary": "Head to Head Summary",
     "recentMeetings": "Recent Meetings",
     "updatingEvery": "Updating every 20s",
+    "updatingEveryFree": "Updating every few minutes",
+    "teamWin": "{{team}} win",
     "fanPoll": "Fan Poll",
     "tapToVote": "Tap to vote",
     "yourVote": "your vote",
@@ -794,6 +803,7 @@
     "viewLeague": "View {{name}}",
     "reactWith": "React with {{label}}",
     "prevDay": "Previous day",
-    "nextDay": "Next day"
+    "nextDay": "Next day",
+    "skipToContent": "Skip to content"
   }
 }

@@ -431,12 +431,12 @@ function Scoreboard({ fixture, isLive, liveMinute, liveExtra, matchId, onShare, 
             </div>
             {isFT && home?.winner && (
               <div style={{ textAlign: "center", marginTop: 8, fontSize: ".6rem", fontWeight: 800, letterSpacing: ".1em", color: "var(--green)" }}>
-                {homeName} WIN
+                {t("match.teamWin", { team: homeName, defaultValue: "{{team}} win" })}
               </div>
             )}
             {isFT && away?.winner && (
               <div style={{ textAlign: "center", marginTop: 8, fontSize: ".6rem", fontWeight: 800, letterSpacing: ".1em", color: "var(--green)" }}>
-                {awayName} WIN
+                {t("match.teamWin", { team: awayName, defaultValue: "{{team}} win" })}
               </div>
             )}
           </div>
@@ -494,7 +494,7 @@ function Scoreboard({ fixture, isLive, liveMinute, liveExtra, matchId, onShare, 
             {isNS && fixture?.fixture?.date && (
               <button
                 onClick={() => addToCalendar(fixture)}
-                title="Add to calendar"
+                title={t("match.calendar")}
                 style={{
                   background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.15)",
                   borderRadius: 20, padding: "5px 12px",
@@ -1177,7 +1177,7 @@ export default function MatchShowPage() {
           <div className="match-back-bar__actions">
             {isLive && (
               <span className="match-back-bar__live-hint">
-                <span className="live-dot" /> {t("match.updatingEvery")}
+                <span className="live-dot" /> {t(freeQuota ? "match.updatingEveryFree" : "match.updatingEvery")}
               </span>
             )}
             {!isLive && <ReminderButton match={data?.fixture ? { ...data.fixture.fixture, home_team: data.fixture.teams?.home, away_team: data.fixture.teams?.away, kickoff_at: data.fixture.fixture?.date, external_id: id } : null} />}
@@ -1244,19 +1244,18 @@ export default function MatchShowPage() {
             ))}
           </div>
           {moreActive && (
-            <div className="tab-bar__inner tab-bar__inner--scroll match-more-tabs" style={{ paddingTop: 0 }}>
-              {MORE_KEYS.map(key => (
-                <button
-                  key={key}
-                  className={`tab-link tab-link--sub${tab === key ? " tab-link--active" : ""}`}
-                  onClick={() => setTab(key)}
-                >
-                  {TAB_LABELS[key]}
-                  {((key === "stats" && hasStats) || (key === "lineups" && hasLineups) || (key === "h2h" && hasH2H)) && (
-                    <span className="tab-dot" />
-                  )}
-                </button>
-              ))}
+            <div className="match-more-select-wrap">
+              <label className="visually-hidden" htmlFor="match-more-select">{t("match.more", "More")}</label>
+              <select
+                id="match-more-select"
+                className="match-more-select"
+                value={MORE_KEYS.includes(tab) ? tab : MORE_KEYS[0]}
+                onChange={e => setTab(e.target.value)}
+              >
+                {MORE_KEYS.map(key => (
+                  <option key={key} value={key}>{TAB_LABELS[key]}</option>
+                ))}
+              </select>
             </div>
           )}
         </div>

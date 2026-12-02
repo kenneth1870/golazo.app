@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react"
 import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 import { useLocale } from "./hooks/useLocale"
 import { useAnalytics } from "./hooks/useAnalytics"
 import { useKeepAlive } from "./hooks/useKeepAlive"
@@ -121,6 +122,7 @@ function useAutoSubscribePush() {
 export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
+  const { t } = useTranslation()
   useLocale() // auto-detect language from IP / device on every session
   useAnalytics() // fire-and-forget usage heartbeat for the admin device panel
   useKeepAlive() // ping /up every 4 min to prevent Render free-plan cold starts
@@ -179,7 +181,7 @@ export default function App() {
 
   return (
     <div className="site-wrap">
-      <a href="#main-content" className="skip-link">Skip to content</a>
+      <a href="#main-content" className="skip-link">{t("a11y.skipToContent", "Skip to content")}</a>
       <ScrollToTop />
       <Navbar />
       {showOnboarding && <OnboardingModal onDismiss={dismissOnboarding} />}

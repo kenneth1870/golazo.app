@@ -44,8 +44,13 @@ function Countdown({ targetDate, label }) {
         </p>
       )}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-        {[["days", left.days], ["hr", left.hours], ["min", left.minutes], ["sec", left.seconds]].map(([l, v]) => (
-          <span key={l} style={{ display: "inline-flex", flexDirection: "column", alignItems: "center" }}>
+        {[
+          ["days", left.days, t("time.daysShort", "days")],
+          ["hr", left.hours, t("time.hoursShort", "hr")],
+          ["min", left.minutes, t("time.minutesShort", "min")],
+          ["sec", left.seconds, t("time.secondsShort", "sec")],
+        ].map(([key, v, label]) => (
+          <span key={key} style={{ display: "inline-flex", flexDirection: "column", alignItems: "center" }}>
             <span style={{
               display: "inline-block",
               background: "rgba(238,30,70,.18)",
@@ -56,7 +61,7 @@ function Countdown({ targetDate, label }) {
             }}>
               {String(v).padStart(2, "0")}
             </span>
-            <span style={{ fontSize: ".6rem", color: "rgba(255,255,255,.4)", textTransform: "uppercase", letterSpacing: ".1em", marginTop: 4 }}>{l}</span>
+            <span style={{ fontSize: ".6rem", color: "rgba(255,255,255,.4)", textTransform: "uppercase", letterSpacing: ".1em", marginTop: 4 }}>{label}</span>
           </span>
         ))}
       </div>
@@ -96,6 +101,7 @@ export default function Hero({ nextMatch, liveCount = 0, compact = false, clubsP
   const activeLayerRef  = useRef("a")   // mirror of activeLayer for stable interval closure
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     function tick() {
       if (document.visibilityState === "hidden") return
       const newIdx = nextBgIdx(currentIdxRef.current)

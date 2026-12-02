@@ -47,7 +47,9 @@
     "teams": "Equipos",
     "leagues": "Ligas",
     "addTeams": "Agregar clubes",
-    "remove": "Quitar"
+    "remove": "Quitar",
+    "manage": "Administrar",
+    "emptyHint": "Agrega clubes abajo para personalizar Para ti, alertas y Mis Equipos."
   },
   "hero": {
     "title": "Marcadores en Vivo, Estadísticas y Noticias",
@@ -124,10 +126,15 @@
     "agoMinutes": "{{count}} min",
     "agoHours": "{{count}} h",
     "agoDays": "{{count}} d",
-    "agoJustNow": "< 1 min"
+    "agoJustNow": "< 1 min",
+    "daysShort": "días",
+    "hoursShort": "hr",
+    "minutesShort": "min",
+    "secondsShort": "seg"
   },
   "scores": {
     "liveNow": "En Vivo",
+    "noLiveNow": "No hay partidos en vivo ahora — mira los de hoy.",
     "results": "Resultados",
     "upcomingFixtures": "Próximos Partidos",
 
@@ -278,6 +285,8 @@
     "h2hSummary": "Historial de Enfrentamientos",
     "recentMeetings": "Últimos Encuentros",
     "updatingEvery": "Actualizando cada 20s",
+    "updatingEveryFree": "Actualizando cada pocos minutos",
+    "teamWin": "{{team}} gana",
     "fanPoll": "Encuesta de Aficionados",
     "tapToVote": "Toca para votar",
     "yourVote": "tu voto",
@@ -795,6 +804,7 @@
     "viewLeague": "Ver {{name}}",
     "reactWith": "Reaccionar con {{label}}",
     "prevDay": "Día anterior",
-    "nextDay": "Día siguiente"
+    "nextDay": "Día siguiente",
+    "skipToContent": "Saltar al contenido"
   }
 }

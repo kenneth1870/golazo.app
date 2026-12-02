@@ -364,20 +364,6 @@ export default function NewsPage() {
             </button>
 
 
-            {/* "All news" button when in For You mode — legacy quick switch */}
-            {tab === "foryou" && (
-              <button
-                role="tab"
-                aria-selected={tab === "all"}
-                aria-controls="news-tab-panel"
-                className="tab-link"
-                onClick={() => selectTab("all")}
-                style={{ color: "var(--muted)" }}
-              >
-                {t("news.allNews", "All news")}
-              </button>
-            )}
-
             {tab === "all" && (
               <>
                 <button

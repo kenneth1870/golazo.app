@@ -294,6 +294,69 @@ function FavoriteTeamCard({ fav, upcomingMatches, navigate, t, clubsPrimary = fa
   )
 }
 
+function TodayFeedSkeleton() {
+  return (
+    <div style={{ marginBottom: 8 }}>
+      <div className="loading-shimmer" style={{ height: 14, width: 120, borderRadius: 6, marginBottom: 10 }} />
+      <div style={{ background: "var(--surface)", borderRadius: 12, overflow: "hidden", border: "1px solid var(--border)" }}>
+        {[0, 1, 2, 3].map(i => (
+          <div key={i} style={{ padding: "14px 16px", borderBottom: i < 3 ? "1px solid var(--border)" : "none" }}>
+            <div className="loading-shimmer" style={{ height: 36, borderRadius: 8 }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Compact live teaser on Home — full day browse lives on /scores/today */
+function HomeLiveTeaser({ todayMatches, loading = false, error = false, onRetry, navigate, t }) {
+  if (loading) return <TodayFeedSkeleton />
+
+  const live = (todayMatches || []).filter(m => m.status === "live").slice(0, 5)
+  const errorBanner = error && (
+    <div style={{ textAlign: "center", color: "var(--muted)", fontSize: "0.82rem", marginBottom: 12 }}>
+      {t("error.tryAgain", "Couldn't load matches. Check your connection.")}
+      <button onClick={onRetry} style={{ marginLeft: 8, background: "none", border: "none", color: "var(--accent)", cursor: "pointer", fontSize: "0.82rem", textDecoration: "underline" }}>
+        {t("error.retry", "Retry")}
+      </button>
+    </div>
+  )
+
+  return (
+    <div style={{ marginBottom: 8 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, gap: 8 }}>
+        <div style={{ fontWeight: 900, fontSize: "1rem", color: "var(--text)" }}>
+          {live.length > 0 ? t("scores.liveNow", "Live now") : t("scores.tabToday", "Today")}
+        </div>
+        <Link to={live.length > 0 ? "/scores/live" : "/scores/today"} style={{ fontSize: ".72rem", fontWeight: 700, color: "var(--accent)", textDecoration: "none", whiteSpace: "nowrap" }}>
+          {t("home.viewAll")}
+        </Link>
+      </div>
+      {errorBanner}
+      {live.length > 0 ? (
+        <div style={{ background: "rgba(238,30,70,.06)", borderRadius: 12, overflow: "hidden", border: "1px solid rgba(238,30,70,.2)" }}>
+          {live.map((m, i) => (
+            <div key={m.id ?? m.external_id ?? i} style={{ borderBottom: i < live.length - 1 ? "1px solid rgba(238,30,70,.12)" : "none" }}>
+              <MatchRow match={m} showDate={false} onClick={() => navigateToMatch(navigate, m)} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div style={{
+          background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12,
+          padding: "14px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap",
+        }}>
+          <span style={{ color: "var(--muted)", fontSize: ".82rem" }}>
+            {t("scores.noLiveNow", "No live matches right now — browse today's fixtures.")}
+          </span>
+          <Link to="/scores/today" className="btn btn-outline-light btn-sm">{t("time.today", "Today")}</Link>
+        </div>
+      )}
+    </div>
+  )
+}
+
 // ─── Your matches (followed teams) ────────────────────────────────────────────
 function YourMatchesSection({ todayMatches, favoriteTeamNames, navigate, t, excludeLive = false }) {
   const { i18n } = useTranslation()
@@ -475,7 +538,7 @@ export default function HomePage() {
     >
       {ptr.showIndicator && <PullIndicator distance={ptr.pullDist} refreshing={ptr.refreshing} />}
     <>
-      <Hero nextMatch={nextMatch} liveCount={liveCount} clubsPrimary={clubsPrimary} />
+      <Hero nextMatch={nextMatch} liveCount={liveCount} clubsPrimary={clubsPrimary} compact={clubsPrimary} />
 
       <div className="container">
         <OfflineBanner stale={todayStale || newsStale || matchesStale} onRetry={refreshAll} />
@@ -488,7 +551,7 @@ export default function HomePage() {
             {fav ? t("home.yourTeam", "Your Team") : t("home.followTeam", "Follow a team")}
           </span>
           <Link to="/favorites" style={{ fontSize: ".72rem", fontWeight: 700, color: "var(--accent)", textDecoration: "none" }}>
-            {t("nav.favorites", "Favorites")} →
+            {t("favorites.manage", "Manage")} →
           </Link>
         </div>
         <FavoriteTeamPicker />

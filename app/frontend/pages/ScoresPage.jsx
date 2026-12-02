@@ -32,20 +32,17 @@ export default function ScoresPage() {
 
   return (
     <div className="scores-page">
-      {/* Mobile: compact row so Results stays reachable (Live/Today also in BottomNav) */}
+      {/* Mobile: Results only — Live/Today already live in BottomNav */}
       <div className="tab-bar sticky-tabs scores-chrome-tabs scores-chrome-tabs--mobile d-lg-none">
         <div className="container">
           <div className="tab-bar__inner tab-bar__inner--scroll">
-            {TABS.filter(tab => ["/scores/today", "/scores/live", "/scores/results"].includes(tab.path)).map(tab => (
+            {TABS.filter(tab => tab.path === "/scores/results").map(tab => (
               <NavLink
                 key={tab.path}
                 to={tab.path}
                 className={({ isActive }) => `tab-link${isActive ? " tab-link--active" : ""}`}
               >
-                {tab.live
-                  ? <><span className="live-dot" style={{ marginRight: 5 }} />{tab.label}</>
-                  : tab.label
-                }
+                {tab.label}
               </NavLink>
             ))}
           </div>

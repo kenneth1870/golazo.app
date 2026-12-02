@@ -33,16 +33,16 @@ export default function FavoritesPage() {
           <Link to="/scores/today?myteams=1" className="btn btn-primary btn-sm">
             {t("scores.myTeams", "My Teams")} →
           </Link>
-          <Link to="/scores/live" className="btn btn-outline-light btn-sm">
-            {t("nav.liveShort", "Live")}
-          </Link>
-          <Link to="/scores/results" className="btn btn-outline-light btn-sm">
-            {t("nav.results", "Results")}
-          </Link>
           <Link to="/news?tab=foryou" className="btn btn-outline-light btn-sm">
-            {t("nav.news", "News")}
+            {t("news.forYou", "For You")}
           </Link>
         </div>
+
+        {teams.length === 0 && leagues.length === 0 && (
+          <div className="home-follow-cta mb-4">
+            <p>{t("favorites.emptyHint", "Add clubs below to personalize For you, alerts, and My Teams.")}</p>
+          </div>
+        )}
 
         {teams.length > 0 && (
           <section className="mb-4">

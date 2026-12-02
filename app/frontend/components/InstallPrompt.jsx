@@ -24,31 +24,16 @@ function AndroidBanner({ onInstall, onDismiss }) {
   const { t } = useTranslation()
   return (
     <div className="install-prompt">
-      <span style={{ fontSize: "2rem", flexShrink: 0 }}>⚽</span>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 800, fontSize: ".9rem", color: "#fff", marginBottom: 2 }}>
-          {t("install.installApp")}
-        </div>
-        <div style={{ fontSize: ".75rem", color: "#7d8590", lineHeight: 1.4 }}>
-          {t("install.tagline")}
-        </div>
+      <span className="install-prompt__emoji" aria-hidden="true">⚽</span>
+      <div className="install-prompt__body">
+        <div className="install-prompt__title">{t("install.installApp")}</div>
+        <div className="install-prompt__text">{t("install.tagline")}</div>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
-        <button
-          onClick={onInstall}
-          style={{
-            background: "var(--accent)", color: "#fff", border: "none",
-            borderRadius: 7, padding: "7px 14px", fontWeight: 700,
-            fontSize: ".78rem", cursor: "pointer", fontFamily: "inherit",
-          }}
-        >
+      <div className="install-prompt__actions">
+        <button type="button" className="install-prompt__enable" onClick={onInstall}>
           {t("install.installApp")}
         </button>
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="install-prompt__dismiss focus-brand"
-        >
+        <button type="button" onClick={onDismiss} className="install-prompt__dismiss focus-brand">
           {t("push.notNow")}
         </button>
       </div>
@@ -123,6 +108,6 @@ export default function InstallPrompt({ paused = false }) {
     setShowAndroid(false)
   }
 
-  if (paused || !showAndroid) return null
+  if (!showAndroid) return null
   return <AndroidBanner onInstall={install} onDismiss={dismiss} />
 }

@@ -311,10 +311,6 @@ export default function Navbar() {
               <span className="mobile-quick-icon">📰</span>
               <span>{t("nav.news")}</span>
             </NavLink>
-            <NavLink to="/favorites" className={({ isActive }) => `mobile-quick-item${isActive ? " active" : ""}`}>
-              <span className="mobile-quick-icon">⭐</span>
-              <span>{t("nav.favorites", "Favorites")}</span>
-            </NavLink>
             <NotifQuickItem />
           </div>
 

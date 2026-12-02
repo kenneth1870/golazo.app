@@ -230,7 +230,7 @@ function FavTeamAlert({ match, onMatchClick, onDismiss }) {
         <div style={{ fontWeight: 800, fontSize: ".85rem", color: "var(--accent)" }}>
           {t("scores.yourTeamLive")}
         </div>
-        <div style={{ fontSize: ".78rem", color: "#e6edf3", marginTop: 2 }}>
+        <div style={{ fontSize: ".78rem", color: "var(--text)", marginTop: 2 }}>
           {home} {score ? score : "vs"} {away}
           <span style={{ marginLeft: 8, color: "var(--accent)", fontWeight: 700 }}>{minute}</span>
         </div>

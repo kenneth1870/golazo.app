@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { translateLeague } from "../../i18n/leagueNames"
 import MatchRow from "../../components/MatchRow"
@@ -190,6 +190,12 @@ export default function LivePage() {
             icon="⚽"
             title={clubsPrimary ? t("scores.noLiveClubs") : t("scores.noLive")}
             description={t("live.checkBack")}
+            action={
+              <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", marginTop: 8 }}>
+                <Link to="/scores/today" className="btn btn-primary btn-sm">{t("time.today", "Today")}</Link>
+                <Link to="/favorites" className="btn btn-outline-light btn-sm">{t("nav.favorites", "Favorites")}</Link>
+              </div>
+            }
           />
         ) : (
           groups.map((g, i) => (
