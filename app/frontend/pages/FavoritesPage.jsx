@@ -2,6 +2,7 @@ import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { useFavorites, competitionFavId } from "../hooks/useFavorites"
 import { usePageMeta } from "../hooks/usePageMeta"
+import { useAppFocus } from "../hooks/useAppFocus"
 import FavoriteTeamPicker from "../components/FavoriteTeamPicker"
 import ClubCompetitionChips from "../components/ClubCompetitionChips"
 import { clubTeamPath } from "../utils/clubTeamPath"
@@ -12,6 +13,7 @@ import { translateLeague } from "../i18n/leagueNames"
 export default function FavoritesPage() {
   const { t, i18n } = useTranslation()
   const { favorites, removeFavorite } = useFavorites()
+  const { clubs_primary: clubsPrimary, wc_paused: wcPaused = true } = useAppFocus()
   usePageMeta(t("favorites.metaTitle", "Your favorites"), t("favorites.metaDesc", "Teams and leagues you follow on Golazo."))
 
   const teams = favorites.filter(f => f.type === "team")
@@ -33,10 +35,31 @@ export default function FavoritesPage() {
           <Link to="/scores/today?myteams=1" className="btn btn-primary btn-sm">
             {t("scores.myTeams", "My Teams")} →
           </Link>
+          <Link to="/scores/live?mine=1" className="btn btn-outline-light btn-sm">
+            {t("nav.liveShort", "Live")}
+          </Link>
           <Link to="/news?tab=foryou" className="btn btn-outline-light btn-sm">
             {t("news.forYou", "For You")}
           </Link>
+          {!clubsPrimary && !wcPaused && (
+            <>
+              <Link to="/compare" className="btn btn-outline-light btn-sm">
+                {t("engage.challengeFriend")}
+              </Link>
+              <Link to="/leaderboard" className="btn btn-outline-light btn-sm">
+                {t("nav.leaderboard")}
+              </Link>
+            </>
+          )}
         </div>
+
+        {(teams.length > 0 || leagues.length > 0) && (
+          <div className="favorites-page__alerts mb-4">
+            <p style={{ color: "var(--muted)", fontSize: ".82rem", margin: "0 0 8px" }}>
+              {t("engage.alertsHint")}
+            </p>
+          </div>
+        )}
 
         {teams.length === 0 && leagues.length === 0 && (
           <div className="home-follow-cta mb-4">

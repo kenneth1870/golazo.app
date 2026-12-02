@@ -1780,6 +1780,9 @@ body.light-mode .bottom-nav__badge{border-color:var(--bg)}
   body.has-consent-banner .site-wrap{
     padding-bottom:calc(74px + 132px + env(safe-area-inset-bottom));
   }
+  body.has-live-watchlist .site-wrap{
+    padding-bottom:calc(74px + 44px + env(safe-area-inset-bottom));
+  }
 }
 
 /* ─── RTL support ────────────────────────────────────── */
@@ -2139,6 +2142,57 @@ body.light-mode .push-prompt{
   color:inherit;cursor:pointer;font-family:inherit;
   -webkit-tap-highlight-color:transparent;
 }
+
+/* ─── Engagement: matchday / watchlist / mute / FT wrap ─── */
+.matchday-digest{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;
+}
+.matchday-digest__head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:12px 14px 8px;
+}
+.matchday-digest__eyebrow{
+  font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);
+}
+.matchday-digest__streak{font-size:.72rem;color:var(--muted);margin-top:2px}
+.matchday-digest__all{font-size:.72rem;font-weight:700;color:var(--accent);text-decoration:none;white-space:nowrap}
+.matchday-digest__list{border-top:1px solid var(--border)}
+.matchday-digest__done{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 14px 14px;color:var(--muted);font-size:.82rem;
+}
+.live-watchlist-bar{
+  position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));
+  z-index:90;display:none;padding:0 10px 8px;pointer-events:none;
+}
+@media(max-width:991px){
+  .live-watchlist-bar{display:block}
+}
+.live-watchlist-bar__link{
+  pointer-events:auto;display:flex;align-items:center;gap:10px;
+  background:rgba(238,30,70,.95);color:#fff;text-decoration:none;
+  border-radius:12px;padding:10px 14px;font-weight:700;font-size:.78rem;
+  box-shadow:0 8px 24px rgba(238,30,70,.35);
+}
+.live-watchlist-bar__text{flex:1;min-width:0}
+.live-watchlist-bar__go{opacity:.85}
+.live-filter-row{display:flex;gap:6px;flex-wrap:wrap}
+.live-watchlist-section{border:1px solid rgba(238,30,70,.25)!important}
+.competition-block__mute{
+  margin-left:auto;background:transparent;border:none;color:var(--muted);
+  cursor:pointer;font-size:.78rem;padding:4px 8px;border-radius:6px;
+}
+.competition-block__mute:hover{color:var(--accent);background:rgba(238,30,70,.1)}
+.muted-leagues-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.muted-leagues-row__label{font-size:.68rem;color:var(--muted);font-weight:700}
+.post-match-wrap{
+  background:linear-gradient(160deg,rgba(238,30,70,.12),rgba(16,185,129,.08));
+  border:1px solid rgba(238,30,70,.25);border-radius:14px;padding:14px 16px;margin-bottom:16px;
+}
+.post-match-wrap__eyebrow{font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.post-match-wrap__score{font-size:1.05rem;font-weight:900;color:var(--text);margin:4px 0}
+.post-match-wrap__line{font-size:.82rem;color:var(--muted)}
+.post-match-wrap__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 
 /* ─── Match detail mobile polish ─────────────────────── */
 .match-stats-header{

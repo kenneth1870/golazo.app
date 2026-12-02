@@ -21,6 +21,7 @@ import PullIndicator from "../../components/PullIndicator"
 import { usePullRefresh } from "../../hooks/usePullRefresh"
 import { useVisiblePolling } from "../../hooks/useVisiblePolling"
 import { triggerInstallNudge } from "../../utils/installNudge"
+import { loadMutedLeagues, muteLeague, unmuteLeague } from "../../utils/mutedLeagues"
 
 // ─── Helpers ──────────────────────────────────────────
 function toISO(date) {
@@ -130,11 +131,12 @@ function DateStrip({ selected, onChange, minDate }) {
 }
 
 // ─── Competition block ────────────────────────────────
-function CompetitionBlock({ matches, navigate, onMatchClick, flashIds }) {
+function CompetitionBlock({ matches, navigate, onMatchClick, flashIds, onMute }) {
   const { t, i18n } = useTranslation()
   const comp    = matches[0]?.competition
   const hasLive = matches.some(m => m.status === "live")
   const canNav  = comp?.code && !String(comp.code).match(/^\d+$/)
+  const code    = (comp?.code || "").toUpperCase()
 
   const sorted = [...matches].sort((a, b) => {
     const order = { live: 0, finished: 1, scheduled: 2 }
@@ -169,6 +171,17 @@ function CompetitionBlock({ matches, navigate, onMatchClick, flashIds }) {
           <span className="widget-meta-country competition-block__country" style={{ fontSize: "0.72rem", color: "var(--muted)" }}>{regionLabel}</span>
         )}
         {hasLive && <span className="live-badge">{t("status.live")}</span>}
+        {onMute && code && (
+          <button
+            type="button"
+            className="competition-block__mute"
+            title={t("engage.muteLeague")}
+            aria-label={t("engage.muteLeague")}
+            onClick={(e) => { e.stopPropagation(); onMute(code) }}
+          >
+            ✕
+          </button>
+        )}
         {canNav && <span className="competition-block__nav">→</span>}
       </div>
       <div className="widget-body p-0">
@@ -307,6 +320,7 @@ export default function TodayPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const leagueFilter = (searchParams.get("league") || "").toUpperCase()
   const [filterMyTeams, setFilterMyTeams] = useState(() => searchParams.get("myteams") === "1")
+  const [mutedLeagues, setMutedLeagues] = useState(() => loadMutedLeagues())
   const prevMatchesRef = useRef([])
   const flashTimerRef  = useRef(null)
   useEffect(() => () => clearTimeout(flashTimerRef.current), [])
@@ -480,7 +494,7 @@ export default function TodayPage() {
     )
   ), [favoriteTeamNames, i18n.language])
 
-  // League query + "My Teams" filter
+  // League query + "My Teams" + muted leagues filter
   const groups = useMemo(() => {
     let next = allGroups
     if (leagueFilter) {
@@ -488,20 +502,27 @@ export default function TodayPage() {
         const code = (g[0]?.competition?.code || "").toUpperCase()
         return code === leagueFilter
       })
+    } else if (mutedLeagues.length > 0) {
+      next = next.filter(g => {
+        const code = (g[0]?.competition?.code || "").toUpperCase()
+        return !mutedLeagues.includes(code)
+      })
     }
     if (filterMyTeams && favoriteTeamNames.length > 0) {
       next = next.filter(g => g.some(matchInvolvesAnyFav))
     }
     return next
-  }, [allGroups, leagueFilter, filterMyTeams, favoriteTeamNames.length, matchInvolvesAnyFav])
+  }, [allGroups, leagueFilter, mutedLeagues, filterMyTeams, favoriteTeamNames.length, matchInvolvesAnyFav])
 
   const liveMatches = useMemo(
     () => todayMatches.filter(m => {
       if (m.status !== "live") return false
-      if (!leagueFilter) return true
-      return (m.competition?.code || "").toUpperCase() === leagueFilter
+      const code = (m.competition?.code || "").toUpperCase()
+      if (leagueFilter) return code === leagueFilter
+      if (mutedLeagues.length && mutedLeagues.includes(code)) return false
+      return true
     }),
-    [todayMatches, leagueFilter]
+    [todayMatches, leagueFilter, mutedLeagues]
   )
 
   const liveCount = liveMatches.length
@@ -636,6 +657,23 @@ export default function TodayPage() {
             )}
           </div>
         </div>
+
+        {mutedLeagues.length > 0 && !leagueFilter && (
+          <div className="muted-leagues-row mb-3">
+            <span className="muted-leagues-row__label">{t("engage.mutedLabel")}</span>
+            {mutedLeagues.map(code => (
+              <button
+                key={code}
+                type="button"
+                className="filter-tab focus-brand"
+                onClick={() => setMutedLeagues(unmuteLeague(code))}
+                title={t("engage.unmuteLeague")}
+              >
+                {translateLeague(code, i18n.language) || code} ✕
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Favorite team live alert */}
         <FavTeamAlert
@@ -794,6 +832,7 @@ export default function TodayPage() {
                 navigate={navigate}
                 onMatchClick={onMatchClick}
                 flashIds={flashIds}
+                onMute={(code) => setMutedLeagues(muteLeague(code))}
               />
             ))}
           </>

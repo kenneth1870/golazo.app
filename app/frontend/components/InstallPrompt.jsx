@@ -4,6 +4,7 @@ import { claimPrompt, releasePrompt } from "../utils/promptCoordinator"
 import { hasInstallNudge } from "../utils/installNudge"
 import { storageGet, storageSet } from "../utils/safeStorage"
 import { isIosSafari, isStandalone } from "../utils/platform"
+import { useFavorites } from "../hooks/useFavorites"
 
 const DISMISSED_KEY    = "golazo_install_dismissed_at"
 const DISMISS_TTL_MS   = 30 * 24 * 60 * 60 * 1000 // re-prompt after 30 days
@@ -46,9 +47,11 @@ function AndroidBanner({ onInstall, onDismiss }) {
 // This component only handles the Android/Chrome beforeinstallprompt flow.
 // Always listen for beforeinstallprompt (Chrome fires it once); only gate display.
 export default function InstallPrompt({ paused = false }) {
+  const { favorites } = useFavorites()
   const [deferredPrompt, setDeferredPrompt] = useState(null)
   const [showAndroid, setShowAndroid]       = useState(false)
   const showTimerRef = useRef(null)
+  const hasFavorites = favorites.length > 0
 
   useEffect(() => {
     // iOS Safari is handled by IosInstallGuide — skip here to avoid double prompts
@@ -80,17 +83,19 @@ export default function InstallPrompt({ paused = false }) {
 
     const onboardedAt = parseInt(storageGet("golazo_onboarded_at") || "0", 10)
     const nudged = hasInstallNudge()
+    // Value-first: wait for a favorite (or explicit nudge) before prompting
+    if (!hasFavorites && !nudged) return
     if (onboardedAt && !nudged && Date.now() - onboardedAt < 60 * 60 * 1000) return
 
     showTimerRef.current = setTimeout(() => {
       if (claimPrompt("android-install")) setShowAndroid(true)
-    }, nudged ? 2500 : 12000)
+    }, nudged || hasFavorites ? 2500 : 12000)
 
     return () => {
       if (showTimerRef.current) clearTimeout(showTimerRef.current)
       showTimerRef.current = null
     }
-  }, [paused, deferredPrompt, showAndroid])
+  }, [paused, deferredPrompt, showAndroid, hasFavorites])
 
   function dismiss() {
     releasePrompt("android-install")

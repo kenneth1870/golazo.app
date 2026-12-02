@@ -39,7 +39,14 @@ export function buildMatchShareText({
     if (awayGoals) lines.push(`  ${awayName}: ${awayGoals}`)
   }
 
-  if (typeof window !== "undefined") lines.push(window.location.href)
+  if (typeof window !== "undefined") {
+    lines.push(window.location.href)
+    if (!isLive && !isFT) {
+      lines.push(t("engage.sharePredictHint", "Predict the score on Golazo →"))
+    } else if (isFT) {
+      lines.push(t("engage.shareFollowHint", "Follow live scores on Golazo →"))
+    }
+  }
   return lines.join("\n")
 }
 

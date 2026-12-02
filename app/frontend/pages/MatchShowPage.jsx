@@ -33,6 +33,7 @@ import { storageGet, storageSet } from "../utils/safeStorage"
 import { buildMatchShareText, shareMatchText } from "../utils/matchShare"
 import { fetchJson } from "../utils/fetchJson"
 import OfflineBanner from "../components/OfflineBanner"
+import PostMatchWrap from "../components/PostMatchWrap"
 import { formatKickoff } from "../hooks/useLocalTime"
 
 // ─── Reminder button ──────────────────────────────────
@@ -1338,6 +1339,19 @@ export default function MatchShowPage() {
               <Suspense fallback={null}>
                 <ScorePredictionPanel matchId={id} homeName={homeName} awayName={awayName} matchStatus={statusShort} kickoffAt={kickoffAt} t={t} />
               </Suspense>
+            )}
+
+            {isFinished && (
+              <PostMatchWrap
+                homeName={homeName}
+                awayName={awayName}
+                homeScore={homeScore}
+                awayScore={awayScore}
+                statusShort={statusShort}
+                events={data?.events}
+                homeTeamRaw={data?.fixture?.teams?.home?.name}
+                round={data?.fixture?.league?.round}
+              />
             )}
 
             {/* AI Match Summary — shown after full time */}

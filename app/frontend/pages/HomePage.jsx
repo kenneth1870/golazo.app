@@ -27,6 +27,8 @@ import { useStandingsChannel } from "../hooks/useStandingsChannel"
 import { useLiveScoresChannel } from "../hooks/useLiveScoresChannel"
 import { useVisiblePolling } from "../hooks/useVisiblePolling"
 import { attachNewsPrefetch } from "../utils/newsPrefetch"
+import MatchdayDigest from "../components/MatchdayDigest"
+import { touchMatchdayStreak } from "../utils/matchdayStreak"
 
 function useTodayFeed(wcOnly = false, { freeQuota = true } = {}) {
   const [todayMatches, setTodayMatches] = useState([])
@@ -357,39 +359,6 @@ function HomeLiveTeaser({ todayMatches, loading = false, error = false, onRetry,
   )
 }
 
-// ─── Your matches (followed teams) ────────────────────────────────────────────
-function YourMatchesSection({ todayMatches, favoriteTeamNames, navigate, t, excludeLive = false }) {
-  const { i18n } = useTranslation()
-  const yourMatches = favoriteTeamNames.length > 0
-    ? todayMatches.filter(m =>
-        favoriteTeamNames.some(name =>
-          matchTeamName(m.home_team?.name, name, i18n.language) || matchTeamName(m.away_team?.name, name, i18n.language)
-        )
-      )
-    : []
-  const visible = excludeLive ? yourMatches.filter(m => m.status !== "live") : yourMatches
-
-  if (visible.length === 0) return null
-
-  return (
-    <div style={{ marginBottom: 16 }}>
-      <div style={{
-        display: "flex", alignItems: "center", gap: 8, marginBottom: 10,
-        fontSize: "0.75rem", fontWeight: 700, color: "var(--accent)", textTransform: "uppercase", letterSpacing: 1,
-      }}>
-        <span>★</span> {t("scores.yourMatches")}
-      </div>
-      <div style={{ background: "var(--surface)", borderRadius: 12, overflow: "hidden", border: "1px solid var(--border)" }}>
-        {visible.map((m, i) => (
-          <div key={m.id} style={{ borderBottom: i < visible.length - 1 ? "1px solid var(--border)" : "none" }}>
-            <MatchRow match={m} showDate={false} onClick={() => navigateToMatch(navigate, m)} />
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 // ─── News card (no fallback arcade images) ────────────────────────────────────
 const PLACEHOLDER_COLORS = ["#1a1f2e", "#1a1420", "#0f1a1a"]
 const PLACEHOLDER_EMOJIS = ["⚽", "🏆", "🗞️"]
@@ -465,6 +434,12 @@ export default function HomePage() {
   const [fav]      = useFavoriteTeam()
   const { favoriteCompetitions, favoriteTeamNames } = useFavorites()
   const { clubs_primary: clubsPrimary, wc_paused: wcPaused = true, free_quota: freeQuota = true } = useAppFocus()
+  const [matchdayStreak, setMatchdayStreak] = useState(0)
+
+  useEffect(() => {
+    const { count } = touchMatchdayStreak()
+    setMatchdayStreak(count)
+  }, [])
 
   usePageMeta(
     clubsPrimary ? t("home.metaTitleClubs") : t("home.metaTitleWC"),
@@ -565,14 +540,13 @@ export default function HomePage() {
             <Link to="/favorites" className="btn btn-primary btn-sm">{t("nav.favorites", "Favorites")}</Link>
           </div>
         )}
-        {clubsPrimary && favoriteTeamNames.length > 0 && (
+        {favoriteTeamNames.length > 0 && (
           <div style={{ marginTop: 16 }}>
-            <YourMatchesSection
+            <MatchdayDigest
               todayMatches={todayMatches}
               favoriteTeamNames={favoriteTeamNames}
               navigate={navigate}
-              t={t}
-              excludeLive={todayLiveCount > 0}
+              streak={matchdayStreak}
             />
           </div>
         )}

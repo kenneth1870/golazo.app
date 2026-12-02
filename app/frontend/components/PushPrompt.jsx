@@ -27,6 +27,8 @@ export default function PushPrompt({ favoriteTeamName = null, paused = false }) 
     if (!supported && !needsIosInstall) return
     if (permission === "denied") return
     if (subscribed) return
+    // Value-first: only ask after the user follows something
+    if (!favorites.length) return
     const onboardedAt = parseInt(storageGet("golazo_onboarded_at") || "0", 10)
     if (onboardedAt && Date.now() - onboardedAt < ONBOARDING_GRACE_MS) return
     // Migrate old permanent flag (value "1") to a timestamped key
@@ -39,9 +41,9 @@ export default function PushPrompt({ favoriteTeamName = null, paused = false }) 
     if (dismissedAt && Date.now() - dismissedAt < DISMISS_TTL_MS) return
     const timer = setTimeout(() => {
       if (claimPrompt("push")) setVisible(true)
-    }, 20000)
+    }, 8000)
     return () => clearTimeout(timer)
-  }, [pushEnabled, supported, needsIosInstall, permission, subscribed, paused])
+  }, [pushEnabled, supported, needsIosInstall, permission, subscribed, paused, favorites.length])
 
   useEffect(() => {
     if ((!pushEnabled || paused) && visible) {

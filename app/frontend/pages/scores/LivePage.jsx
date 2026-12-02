@@ -1,6 +1,8 @@
-import { useState, useEffect, useCallback } from "react"
-import { useNavigate, Link } from "react-router-dom"
+import { useState, useEffect, useCallback, useMemo } from "react"
+import { useNavigate, Link, useSearchParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
+import { useFavorites } from "../../hooks/useFavorites"
+import { matchTeamName } from "../../utils/matchTeamName"
 import { translateLeague } from "../../i18n/leagueNames"
 import MatchRow from "../../components/MatchRow"
 import EmptyState from "../../components/EmptyState"
@@ -63,8 +65,11 @@ function CompetitionBlock({ leagueName, leagueLogo, leagueCountry, matches, onMa
 }
 
 export default function LivePage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { clubs_primary: clubsPrimary, free_quota: freeQuota = true } = useAppFocus()
+  const { favoriteTeamNames } = useFavorites()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const mineOnly = searchParams.get("mine") === "1"
   usePageMeta(t("nav.live"), t("scores.metaDesc"))
   const [matches, setMatches] = useState([])
   const [loading, setLoading] = useState(true)
@@ -73,6 +78,23 @@ export default function LivePage() {
   const [lastUpdated, setLastUpdated] = useState(null)
   const navigate = useNavigate()
   const onMatchClick = (match) => navigateToMatch(navigate, match)
+
+  const isFavMatch = useCallback((m) => (
+    favoriteTeamNames.some(name =>
+      matchTeamName(m.home?.name, name, i18n.language) ||
+      matchTeamName(m.away?.name, name, i18n.language)
+    )
+  ), [favoriteTeamNames, i18n.language])
+
+  const favLive = useMemo(
+    () => (favoriteTeamNames.length ? matches.filter(isFavMatch) : []),
+    [matches, favoriteTeamNames.length, isFavMatch]
+  )
+
+  const displayMatches = useMemo(
+    () => (mineOnly && favoriteTeamNames.length ? favLive : matches),
+    [mineOnly, favoriteTeamNames.length, favLive, matches]
+  )
 
   const load = useCallback((isRefresh = false) => {
     if (!isRefresh) setLoading(true)
@@ -122,7 +144,7 @@ export default function LivePage() {
 
   useVisiblePolling(() => load(true), freeQuota ? 180000 : 30000)
 
-  const byLeague = matches.reduce((acc, m) => {
+  const byLeague = displayMatches.reduce((acc, m) => {
     const key = m.league_id ?? m.league_name ?? "other"
     if (!acc[key]) acc[key] = { leagueName: m.league_name, leagueLogo: m.league_logo, leagueCountry: m.league_country, matches: [] }
     acc[key].matches.push(m)
@@ -170,29 +192,79 @@ export default function LivePage() {
     >
       {ptr.showIndicator && <PullIndicator distance={ptr.pullDist} refreshing={ptr.refreshing} />}
       <div className="container">
-        <OfflineBanner stale={stale} onRetry={() => load(true)} />
+        <OfflineBanner stale={stale} updatedAt={lastUpdated} onRetry={() => load(true)} />
 
-        <div className="d-flex align-items-center justify-content-between mb-4">
+        <div className="d-flex align-items-center justify-content-between mb-3" style={{ flexWrap: "wrap", gap: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span className="live-dot" />
-            <span style={{ fontWeight: 600 }}>{t("live.matchesLive", { count: matches.length })}</span>
+            <span style={{ fontWeight: 600 }}>{t("live.matchesLive", { count: displayMatches.length })}</span>
           </div>
           {lastUpdated && (
             <span style={{ fontSize: "0.72rem", color: "var(--muted)" }}>
               {t("live.updated")} {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-              <span style={{ marginLeft: 6 }}>· {t("live.refreshes")}</span>
+              <span style={{ marginLeft: 6 }}>· {freeQuota ? t("engage.priorityRefresh") : t("live.refreshes")}</span>
             </span>
           )}
         </div>
 
+        {favoriteTeamNames.length > 0 && (
+          <div className="live-filter-row mb-3">
+            <button
+              type="button"
+              className={`filter-tab focus-brand${!mineOnly ? " active" : ""}`}
+              onClick={() => setSearchParams({}, { replace: true })}
+            >
+              {t("scores.filterAll")}
+            </button>
+            <button
+              type="button"
+              className={`filter-tab focus-brand${mineOnly ? " active" : ""}`}
+              onClick={() => setSearchParams({ mine: "1" }, { replace: true })}
+              style={mineOnly ? { background: "rgba(238,30,70,.15)", borderColor: "rgba(238,30,70,.5)", color: "var(--accent)" } : undefined}
+            >
+              ★ {t("engage.yourClubs", { count: favLive.length })}
+            </button>
+          </div>
+        )}
+
+        {!mineOnly && favLive.length > 0 && (
+          <div className="widget-next-match mb-4 live-watchlist-section">
+            <div className="widget-title d-flex align-items-center" style={{ gap: 10 }}>
+              <h3 style={{ margin: 0 }}>★ {t("engage.watchlistTitle")}</h3>
+              <span className="live-badge">{t("status.live")}</span>
+              <Link to="/scores/live?mine=1" style={{ marginLeft: "auto", fontSize: ".72rem", fontWeight: 700, color: "var(--accent)", textDecoration: "none" }}>
+                {t("home.viewAll")}
+              </Link>
+            </div>
+            <div className="widget-body p-0">
+              {favLive.slice(0, 6).map((m, i) => (
+                <MatchRow
+                  key={m.external_id ?? i}
+                  match={toMatchRowMatch(m)}
+                  metaLabel={m.venue || undefined}
+                  showChevron
+                  showMeta
+                  onClick={() => onMatchClick(m)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
         {groups.length === 0 ? (
           <EmptyState
             icon="⚽"
-            title={clubsPrimary ? t("scores.noLiveClubs") : t("scores.noLive")}
-            description={t("live.checkBack")}
+            title={mineOnly ? t("engage.yourClubsLive", { count: 0 }) : (clubsPrimary ? t("scores.noLiveClubs") : t("scores.noLive"))}
+            description={mineOnly ? t("scores.noLiveNow") : t("live.checkBack")}
             action={
               <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", marginTop: 8 }}>
-                <Link to="/scores/today" className="btn btn-primary btn-sm">{t("time.today", "Today")}</Link>
+                {mineOnly ? (
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => setSearchParams({}, { replace: true })}>
+                    {t("scores.filterAll")}
+                  </button>
+                ) : (
+                  <Link to="/scores/today" className="btn btn-primary btn-sm">{t("time.today", "Today")}</Link>
+                )}
                 <Link to="/favorites" className="btn btn-outline-light btn-sm">{t("nav.favorites", "Favorites")}</Link>
               </div>
             }
