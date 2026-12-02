@@ -714,6 +714,8 @@
     "pickTeams": "Elige tus equipos",
     "pickTeamsSub": "Personalizaremos tu feed de noticias y alertas.",
     "pickClubTeams": "Elige tus clubes",
+    "clubsUnavailable": "No se pudieron cargar los clubes.",
+    "clubsEmpty": "Aún no hay clubes disponibles.",
     "pickClubTeamsSub": "Personalizaremos tu feed de noticias y alertas.",
     "pickLeagues": "Sigue ligas",
     "pickLeaguesSub": "Recibe marcadores y noticias de tus competiciones favoritas.",
@@ -744,6 +746,8 @@
     "step3": "Toca \"Añadir\"",
     "step3Desc": "luego abre Golazo desde tu pantalla de inicio",
     "tapShare": "Toca Compartir abajo",
+    "share": "Compartir",
+    "shareButtonSuffix": "botón",
     "gotIt": "¡Entendido!",
     "later": "Recordármelo después"
   },

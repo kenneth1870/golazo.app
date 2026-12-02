@@ -714,6 +714,8 @@
     "pickTeamsSub": "We'll personalise your news feed and alerts.",
     "pickClubTeams": "Pick your clubs",
     "pickClubTeamsSub": "We'll personalise your news feed and alerts.",
+    "clubsUnavailable": "Couldn't load clubs right now.",
+    "clubsEmpty": "No clubs available yet.",
     "pickLeagues": "Follow leagues",
     "pickLeaguesSub": "Get scores and news for your favourite competitions.",
     "alerts": "Never miss a goal ⚽",
@@ -743,6 +745,8 @@
     "step3": "Tap \"Add\"",
     "step3Desc": "then open Golazo from your home screen",
     "tapShare": "Tap Share below",
+    "share": "Share",
+    "shareButtonSuffix": "button",
     "gotIt": "Got it!",
     "later": "Remind me later"
   },

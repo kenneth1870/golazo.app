@@ -108,6 +108,20 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
   const [animating, setAnimating]     = useState(false)
   const [dragY, setDragY]             = useState(0)
   const [clubTeams, setClubTeams]       = useState([])
+  const [clubTeamsLoading, setClubTeamsLoading] = useState(false)
+  const [clubTeamsError, setClubTeamsError] = useState(false)
+  const reloadClubTeams = useCallback(() => {
+    if (!clubsPrimary) return
+    setClubTeamsLoading(true)
+    setClubTeamsError(false)
+    loadClubTeams()
+      .then(({ teams, error }) => {
+        setClubTeams(teams || [])
+        setClubTeamsError(!!error || (teams || []).length === 0)
+      })
+      .catch(() => { setClubTeams([]); setClubTeamsError(true) })
+      .finally(() => setClubTeamsLoading(false))
+  }, [clubsPrimary])
   const dragStart                     = useRef(null)
   const dialogRef                     = useRef(null)
 
@@ -149,11 +163,7 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
     return () => document.removeEventListener("keydown", onTab)
   }, [])
 
-  useEffect(() => {
-    if (clubsPrimary) {
-      loadClubTeams().then(({ teams }) => setClubTeams(teams))
-    }
-  }, [clubsPrimary])
+  useEffect(() => { reloadClubTeams() }, [reloadClubTeams])
 
   const onIosSafari  = isIosSafari()
   const onIosPwa     = onIosSafari && isStandalone()
@@ -311,9 +321,23 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
               </button>
             )
           })}
-          {clubTeams.length === 0 && (
+          {clubTeamsLoading && clubTeams.length === 0 && (
             <div style={{ gridColumn: "1 / -1", textAlign: "center", color: "var(--muted)", fontSize: "0.82rem", padding: 24 }}>
               {t("loading")}
+            </div>
+          )}
+          {!clubTeamsLoading && clubTeams.length === 0 && (
+            <div style={{ gridColumn: "1 / -1", textAlign: "center", color: "var(--muted)", fontSize: "0.82rem", padding: 24 }}>
+              {clubTeamsError
+                ? t("onboarding.clubsUnavailable", "Couldn't load clubs right now.")
+                : t("onboarding.clubsEmpty", "No clubs available yet.")}
+              <button
+                type="button"
+                onClick={reloadClubTeams}
+                style={{ display: "block", margin: "10px auto 0", background: "none", border: "none", color: "var(--accent)", cursor: "pointer", fontSize: "0.82rem", textDecoration: "underline" }}
+              >
+                {t("error.retry", "Retry")}
+              </button>
             </div>
           )}
         </div>
@@ -438,7 +462,7 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, textAlign: "left" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <span style={{ fontSize: "1.1rem" }}>1.</span>
-                    <span>{t("ios.step1", "Tap the")} <strong style={{ color: "var(--text)" }}>Share</strong> {t("ios.step1b", "button")} <svg style={{ display: "inline", verticalAlign: "middle" }} width="14" height="16" viewBox="0 0 24 28" fill="currentColor"><path d="M12 0L6 6h4v12h4V6h4L12 0zM2 20v6h20v-6h-2v4H4v-4H2z"/></svg></span>
+                    <span>{t("ios.step1", "Tap the")} <strong style={{ color: "var(--text)" }}>{t("ios.share", "Share")}</strong> {t("ios.shareButtonSuffix", "button")} <svg style={{ display: "inline", verticalAlign: "middle" }} width="14" height="16" viewBox="0 0 24 28" fill="currentColor"><path d="M12 0L6 6h4v12h4V6h4L12 0zM2 20v6h20v-6h-2v4H4v-4H2z"/></svg></span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <span style={{ fontSize: "1.1rem" }}>2.</span>

@@ -42,7 +42,7 @@ export default function BottomNav() {
   const liveCount = useLiveCount()
   const { wc_paused: wcPaused = true } = useAppFocus()
   const { pathname } = useLocation()
-  const moreActive = pathname.startsWith("/leagues") || pathname.startsWith("/mundial") || pathname.startsWith("/news") || pathname.startsWith("/compare")
+  const moreActive = pathname.startsWith("/leagues") || pathname.startsWith("/mundial") || pathname.startsWith("/news") || pathname.startsWith("/compare") || pathname.startsWith("/scores/results")
 
   return (
     <nav className="bottom-nav" aria-label={t("a11y.mainNav")}>

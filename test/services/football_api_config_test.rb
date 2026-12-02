@@ -45,8 +45,10 @@ class FootballApiConfigTest < ActiveSupport::TestCase
 
     hosts = FootballApiConfig.app_hosts
     assert_includes hosts, "golazoapp.live"
+    assert_includes hosts, "golazo-app.fly.dev"
     assert_includes hosts, "golazo-app.onrender.com"
     assert_includes hosts, "custom.example"
     assert_equal "golazo-app.onrender.com", FootballApiConfig.primary_host
+    assert_equal "https://golazo-app.onrender.com", FootballApiConfig.primary_origin
   end
 end

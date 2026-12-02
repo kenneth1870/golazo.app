@@ -104,7 +104,8 @@ class LiveScoresClient
     # instead of up to a minute — while still deduping any incidental concurrent
     # calls. race_condition_ttl lets racing requests reuse the stale value for up
     # to 10 s while one writer refreshes (anti-stampede).
-    Rails.cache.fetch("live_scores_live_v6", expires_in: 20.seconds, race_condition_ttl: 10.seconds) do
+    ttl = FootballApiConfig.free_quota? ? 3.minutes : 20.seconds
+    Rails.cache.fetch("live_scores_live_v6", expires_in: ttl, race_condition_ttl: 10.seconds) do
       data = get("fixtures", live: "all")
       (data.dig("response") || [])
         .filter_map { |f| normalize_fixture(f) }
@@ -117,7 +118,8 @@ class LiveScoresClient
 
   # Fresh fixture status for list reconciliation (short TTL).
   def fixture_status(fixture_id)
-    Rails.cache.fetch("live_scores_status_v1_#{fixture_id}", expires_in: 30.seconds, race_condition_ttl: 5.seconds) do
+    ttl = FootballApiConfig.free_quota? ? 3.minutes : 30.seconds
+    Rails.cache.fetch("live_scores_status_v1_#{fixture_id}", expires_in: ttl, race_condition_ttl: 5.seconds) do
       fx = get("fixtures", id: fixture_id).dig("response", 0)
       normalize_fixture(fx) if fx
     end
@@ -139,8 +141,8 @@ class LiveScoresClient
     #   ensures SyncTodayMatchesJob gets fresh data when something happens.
     # Future: schedule rarely changes, 10 min is fine.
     ttl = if date < Date.today then 24.hours
-    elsif date == Date.today then 5.minutes
-    else 10.minutes
+    elsif date == Date.today then (FootballApiConfig.free_quota? ? 20.minutes : 5.minutes)
+    else (FootballApiConfig.free_quota? ? 30.minutes : 10.minutes)
     end
     Rails.cache.fetch("live_scores_date_v15_#{date.iso8601}_#{tz_key}", expires_in: ttl, race_condition_ttl: 30.seconds) do
       data = get("fixtures", date: date.iso8601, timezone: timezone)
@@ -171,7 +173,13 @@ class LiveScoresClient
     to     = to.to_date
     season = season || current_season_for_league(league_id, code)
     tz_key = timezone.gsub(/[^A-Za-z0-9_\/+-]/, "_").downcase
-    ttl    = to < Date.today ? 24.hours : 5.minutes
+    ttl = if to < Date.today
+      24.hours
+    elsif FootballApiConfig.free_quota?
+      20.minutes
+    else
+      5.minutes
+    end
 
     Rails.cache.fetch(
       "live_scores_league_v1_#{league_id}_#{season}_#{from.iso8601}_#{to.iso8601}_#{tz_key}",

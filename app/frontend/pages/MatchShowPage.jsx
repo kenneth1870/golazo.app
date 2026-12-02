@@ -795,7 +795,7 @@ export default function MatchShowPage() {
 
   const prevMatchNav = matchIdx > 0                    ? matchList[matchIdx - 1] : null
   const nextMatchNav = matchIdx < matchList.length - 1 ? matchList[matchIdx + 1] : null
-  const { clubs_primary: clubsPrimary, push_enabled: pushEnabled } = useAppFocus()
+  const { clubs_primary: clubsPrimary, push_enabled: pushEnabled, free_quota: freeQuota = true } = useAppFocus()
   const leagueLabel = translateLeague(data?.fixture?.league?.name, i18n.language) ?? data?.fixture?.league?.name ?? t("nav.leagues")
   const metaDesc = homeName && awayName
     ? (homeScore != null && awayScore != null && (isLive || ["FT", "AET", "PEN"].includes(statusShort))
@@ -942,7 +942,11 @@ export default function MatchShowPage() {
   // hidden — match_detail is the heaviest endpoint (external API call + DB
   // writes + ActionCable broadcasts on every hit), so a backgrounded tab must
   // not keep hammering it.
-  useVisiblePolling(load, isLive ? 30000 : 60000, [id, load, isLive])
+  useVisiblePolling(
+    load,
+    freeQuota ? (isLive ? 180000 : 300000) : (isLive ? 30000 : 60000),
+    [id, load, isLive, freeQuota]
+  )
 
   // Lazy-load heavy sections when their tab is opened.
   useEffect(() => {
@@ -1071,11 +1075,12 @@ export default function MatchShowPage() {
   const isFinished  = ["FT", "AET", "PEN"].includes(statusShort)
   const hasCommentary = (data?.events ?? []).some(e => e.comments)
   // Primary tabs stay lean; secondary panels live under "More"
+  // Free tier: skip ratings (extra API) until paid; still allow lineups/h2h/stats on demand
   const MORE_KEYS = [
     ...(isNS ? [] : ["stats"]),
     "lineups",
     "h2h",
-    ...((isLive || isFinished) ? ["ratings"] : []),
+    ...((isLive || isFinished) && !freeQuota ? ["ratings"] : []),
     ...((isLive || isFinished) && hasCommentary ? ["feed"] : []),
   ]
   const PRIMARY_KEYS = [

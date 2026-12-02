@@ -3,12 +3,24 @@ module Api
     class ClubTeamsController < BaseController
       include ApiMatchNormalizer
 
+      # Free tier: only a few leagues, prefer cache, fetch at most 2 cold leagues.
+      ONBOARDING_CODES = %w[CRC LMX PL LAL].freeze
+
       def index
         teams = []
         seen  = Set.new
+        fetched = 0
+        max_fetch = FootballApiConfig.free_quota? ? 2 : AppFocus::FEATURED_CLUB_CODES.size
 
-        AppFocus::FEATURED_CLUB_CODES.each do |code|
-          flatten_standings(cached_standings(code)).each do |row|
+        index_codes.each do |code|
+          data = Rails.cache.read("standings_#{code}")
+          if data.blank? && fetched < max_fetch
+            data = cached_standings(code)
+            fetched += 1
+          end
+          next if data.blank?
+
+          flatten_standings(data).each do |row|
             name = row.dig(:team, :name)
             next if name.blank? || seen.include?(name)
 
@@ -27,7 +39,8 @@ module Api
         render json: teams.sort_by { |t| t[:name].to_s.downcase }
       rescue StandardError => e
         Rails.logger.error("[ClubTeamsController#index] #{e.message}")
-        render json: [], status: :service_unavailable
+        # Always 200 so onboarding can show empty/retry instead of hanging on "loading"
+        render json: []
       end
 
       def show
@@ -78,6 +91,10 @@ module Api
       end
 
       private
+
+      def index_codes
+        FootballApiConfig.free_quota? ? ONBOARDING_CODES : AppFocus::FEATURED_CLUB_CODES
+      end
 
       def find_standing(code, slug)
         flat = flatten_standings(cached_standings(code))

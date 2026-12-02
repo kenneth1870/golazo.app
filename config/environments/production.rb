@@ -57,7 +57,7 @@ Rails.application.configure do
 
   # Mailer / hosts / Action Cable origins are finalized in
   # config/initializers/production_hosts.rb from APP_HOST / RENDER_EXTERNAL_HOSTNAME.
-  config.action_mailer.default_url_options = { host: "www.golazoapp.live", protocol: "https" }
+  config.action_mailer.default_url_options = { host: "golazo-app.fly.dev", protocol: "https" }
 
   # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
   # config.action_mailer.smtp_settings = {
@@ -78,18 +78,24 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Placeholder — replaced in production_hosts initializer for free Render hosts.
+  # Placeholder — replaced in production_hosts initializer from APP_HOST / Fly / Render.
   config.hosts = [
+    "golazo-app.fly.dev",
     "golazoapp.live",
-    "www.golazoapp.live"
+    "www.golazoapp.live",
+    "golazo.app",
+    "www.golazo.app"
   ]
   # Allow health checks without a Host header (load-balancer / uptime probes).
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 
   config.action_cable.allowed_request_origins = [
+    "https://golazo-app.fly.dev",
     "https://www.golazoapp.live",
-    "https://golazoapp.live"
+    "https://golazoapp.live",
+    "https://golazo.app",
+    "https://www.golazo.app"
   ]
-  config.action_cable.url = "wss://www.golazoapp.live/cable"
+  config.action_cable.url = "wss://golazo-app.fly.dev/cable"
 end
 

@@ -2,7 +2,9 @@ import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { useAppFocus } from "./useAppFocus"
 
-const DEFAULT_IMAGE = "https://golazo.app/images/icon-512.png"
+const DEFAULT_IMAGE = typeof window !== "undefined"
+  ? `${window.location.origin}/images/icon-512.png`
+  : "/images/icon-512.png"
 
 // Update <title>, <meta name="description">, and all OG/Twitter tags.
 // extras: { type, image, site } — optional overrides for og:type / og:image / site suffix

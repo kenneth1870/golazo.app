@@ -15,9 +15,8 @@ primary_region = "dfw"
   WEB_CONCURRENCY = "0"
   RAILS_MAX_THREADS = "3"
   DB_POOL = "8"
-  # Keep web up when Postgres briefly disconnects (Fly trial/free blips).
-  # Background sync still runs via request-time cache until card unlocks stable VMs.
-  SOLID_QUEUE_IN_PUMA = "false"
+  # Recurring sync/push jobs run inside Puma (no separate worker VM).
+  SOLID_QUEUE_IN_PUMA = "true"
   RAILS_LOG_LEVEL = "info"
   # Thruster listens on 8080 inside the VM; Fly proxies public HTTPS → this port.
   PORT = "8080"
@@ -26,11 +25,12 @@ primary_region = "dfw"
 [http_service]
   internal_port = 8080
   force_https = true
-  # Trial accounts force-stop machines after ~5 minutes unless a card is on file:
-  # https://fly.io/trial — add a card (free allowance still applies) for stable uptime.
+  # Keep one machine warm so Solid Queue recurring jobs + cable stay alive.
+  # Trial accounts still force-stop after ~5 minutes until a card is on file:
+  # https://fly.io/trial — add a card (free allowance still applies).
   auto_stop_machines = "stop"
   auto_start_machines = true
-  min_machines_running = 0
+  min_machines_running = 1
   processes = ["app"]
 
   [http_service.concurrency]

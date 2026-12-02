@@ -64,7 +64,7 @@ function CompetitionBlock({ leagueName, leagueLogo, leagueCountry, matches, onMa
 
 export default function LivePage() {
   const { t } = useTranslation()
-  const { clubs_primary: clubsPrimary } = useAppFocus()
+  const { clubs_primary: clubsPrimary, free_quota: freeQuota = true } = useAppFocus()
   usePageMeta(t("nav.live"), t("scores.metaDesc"))
   const [matches, setMatches] = useState([])
   const [loading, setLoading] = useState(true)
@@ -120,7 +120,7 @@ export default function LivePage() {
   }, [])
   useLiveScoresChannel(applyLiveScore)
 
-  useVisiblePolling(() => load(true), 30000)
+  useVisiblePolling(() => load(true), freeQuota ? 180000 : 30000)
 
   const byLeague = matches.reduce((acc, m) => {
     const key = m.league_id ?? m.league_name ?? "other"

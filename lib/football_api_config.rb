@@ -25,7 +25,13 @@ module FootballApiConfig
   # Hostnames the app may serve (no scheme). Used for Host authorization,
   # Action Cable origins, and mailer URLs on free Fly / Render hosts.
   def app_hosts
-    defaults = %w[golazoapp.live www.golazoapp.live]
+    defaults = %w[
+      golazo-app.fly.dev
+      golazoapp.live
+      www.golazoapp.live
+      golazo.app
+      www.golazo.app
+    ]
     from_env = ENV.fetch("ALLOWED_HOSTS", "").split(",").map { |h| normalize_host(h) }.reject(&:blank?)
     extras = [
       normalize_host(ENV["APP_HOST"]),
@@ -43,7 +49,11 @@ module FootballApiConfig
     normalize_host(ENV["APP_HOST"]) ||
       normalize_host(ENV["RENDER_EXTERNAL_HOSTNAME"]) ||
       normalize_host(ENV["FLY_APP_NAME"] && "#{ENV['FLY_APP_NAME']}.fly.dev") ||
-      "www.golazoapp.live"
+      "golazo-app.fly.dev"
+  end
+
+  def primary_origin
+    "https://#{primary_host}"
   end
 
   def normalize_host(value)

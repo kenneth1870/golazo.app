@@ -80,17 +80,13 @@ export default function PushPrompt({ favoriteTeamName = null, paused = false }) 
   }
 
   return (
-    <div className="push-prompt" style={{
-      animation: "slideUp .3s ease",
-    }}>
-      <span style={{ fontSize: "1.6rem", flexShrink: 0, marginTop: 2 }}>
+    <div className="push-prompt">
+      <span className="push-prompt__emoji" aria-hidden="true">
         {needsIosInstall ? "📲" : "⚽"}
       </span>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "#fff", marginBottom: 4 }}>
-          {t("push.getAlerts")}
-        </div>
-        <div style={{ fontSize: "0.78rem", color: "rgba(255,255,255,.6)", marginBottom: 10 }}>
+      <div className="push-prompt__body">
+        <div className="push-prompt__title">{t("push.getAlerts")}</div>
+        <div className="push-prompt__text">
           {needsIosInstall
             ? t("push.iosHint")
             : favoriteTeamName
@@ -99,35 +95,22 @@ export default function PushPrompt({ favoriteTeamName = null, paused = false }) 
         </div>
 
         {errMsg && (
-          <div style={{ fontSize: "0.75rem", color: "#f87171", marginBottom: 8 }}>
-            ⚠ {errMsg}
-          </div>
+          <div className="push-prompt__error">⚠ {errMsg}</div>
         )}
 
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="push-prompt__actions">
           {!needsIosInstall && (
             <button
+              type="button"
+              className="push-prompt__enable"
               onClick={enable}
               disabled={loading}
-              style={{
-                background: "var(--accent)", color: "#fff", border: "none",
-                borderRadius: 8, padding: "7px 14px", fontSize: "0.8rem",
-                fontWeight: 700, cursor: loading ? "default" : "pointer",
-                opacity: loading ? .6 : 1,
-              }}
+              style={{ opacity: loading ? .6 : 1, cursor: loading ? "default" : "pointer" }}
             >
               {loading ? t("push.enabling") : errMsg ? t("push.retry") : t("push.enable")}
             </button>
           )}
-          <button
-            onClick={dismiss}
-            style={{
-              background: "transparent", color: "rgba(255,255,255,.4)",
-              border: "1px solid rgba(255,255,255,.12)",
-              borderRadius: 8, padding: "7px 12px", fontSize: "0.8rem",
-              cursor: "pointer",
-            }}
-          >
+          <button type="button" className="push-prompt__later" onClick={dismiss}>
             {t("push.notNow")}
           </button>
         </div>

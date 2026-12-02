@@ -10,7 +10,10 @@ class PageMeta
   DEFAULT_DESC = "Live scores, real-time stats, and every goal from the FIFA World Cup 2026 — USA · Canada · Mexico.".freeze
   DEFAULT_DESC_CLUBS = "Live scores, fixtures and standings for Premier League, La Liga, Liga Tica, Liga MX and top competitions.".freeze
   DEFAULT_IMG  = "/images/bg_3.jpg".freeze
-  BASE_URL     = "https://golazo.app".freeze
+  # Prefer live APP_HOST / Fly hostname so OG URLs match the serving origin.
+  def self.base_url
+    FootballApiConfig.primary_origin
+  end
 
   CLUBS_RULE_DESCS = {
     "/scores/live"     => "Live scores from top leagues worldwide — updating in real time.",
@@ -246,7 +249,7 @@ class PageMeta
       "name"     => "#{home} vs #{away}",
       "description" => desc,
       "startDate" => match.kickoff_at&.iso8601,
-      "url"       => "#{BASE_URL}/matches/#{id}",
+      "url"       => "#{base_url}/matches/#{id}",
       "sport"     => "Football",
       "location"  => match.venue.present? ? { "@type" => "Place", "name" => match.venue } : nil,
       "homeTeam"  => { "@type" => "SportsTeam", "name" => home },
@@ -287,7 +290,7 @@ class PageMeta
       "@context" => "https://schema.org",
       "@type"    => "SportsTeam",
       "name"     => team.name,
-      "url"      => "#{BASE_URL}/teams/#{id}",
+      "url"      => "#{base_url}/teams/#{id}",
       "sport"    => "Football",
       "logo"     => team.flag_url.presence
     }.compact
@@ -413,11 +416,11 @@ class PageMeta
       "description"     => desc.truncate(300),
       "image"           => image,
       "datePublished"   => article[:published_at]&.iso8601,
-      "url"             => "#{BASE_URL}/news/#{id}",
+      "url"             => "#{base_url}/news/#{id}",
       "publisher"       => {
         "@type" => "Organization",
         "name"  => article[:source] || "Golazo",
-        "logo"  => { "@type" => "ImageObject", "url" => "#{BASE_URL}/images/apple-touch-icon.png?v=2" }
+        "logo"  => { "@type" => "ImageObject", "url" => "#{base_url}/images/apple-touch-icon.png?v=2" }
       }
     }.compact
 
