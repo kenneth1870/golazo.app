@@ -11,9 +11,11 @@
   },
   "nav": {
     "home": "Home",
+    "forYou": "For you",
     "scores": "Scores",
     "liveMatches": "Scores",
     "live": "Live Matches",
+    "liveShort": "Live",
     "results": "Results",
     "groupStage": "Group Stage",
     "knockout": "Knockout Rounds",
@@ -29,12 +31,23 @@
     "leagues": "Leagues",
     "standings": "Standings",
     "news": "News",
+    "favorites": "Favorites",
+    "more": "More",
     "search": "Search",
     "back": "Back",
     "allGroups": "All Groups",
     "mundialShort": "Mundial",
     "predictor": "Predictor",
     "leaderboard": "Leaderboard"
+  },
+  "favorites": {
+    "metaTitle": "Your favorites",
+    "metaDesc": "Teams and leagues you follow on Golazo.",
+    "subtitle": "Follow clubs and leagues for a cleaner For you feed and faster alerts.",
+    "teams": "Teams",
+    "leagues": "Leagues",
+    "addTeams": "Add clubs",
+    "remove": "Remove"
   },
   "hero": {
     "title": "Live Football Scores, Stats & News",
@@ -245,6 +258,7 @@
     "bestThirds": "Best Third-placed Teams"
   },
   "match": {
+    "more": "More",
     "summary": "Summary",
     "stats": "Stats",
     "lineups": "Line-ups",
@@ -657,6 +671,8 @@
     "placeholder": "Search teams, players, matches…",
     "noResults": "No results for \"{{query}}\"",
     "hint": "Search for teams, players or matches",
+    "yourClubs": "Your clubs",
+    "quickLeagues": "Popular leagues",
     "navigate": "↑↓ navigate",
     "select": "↵ select",
     "close": "esc close"

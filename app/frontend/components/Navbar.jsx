@@ -280,24 +280,21 @@ export default function Navbar() {
           <button className="site-mobile-menu-close" onClick={() => setDrawerOpen(false)} aria-label={t("a11y.close")}>✕</button>
         </div>
 
-        {/* Drawer nav */}
+        {/* Drawer nav — overflow only (primary destinations live in BottomNav) */}
         <nav className="mobile-drawer-nav">
 
-          {/* Quick-access grid */}
           <div className="mobile-quick-grid">
-            <NavLink to="/" end className={({ isActive }) => `mobile-quick-item${isActive ? " active" : ""}`}>
-              <span className="mobile-quick-icon">🏠</span>
-              <span>{t("nav.home")}</span>
-            </NavLink>
-            <NavLink to="/scores/today" className={({ isActive }) => `mobile-quick-item${isActive ? " active" : ""}`}>
-              <span className="mobile-quick-icon" style={{ position: "relative", display: "inline-block" }}>
-                ⏱️{liveCount > 0 && <span className="live-dot" style={{ position: "absolute", top: -2, right: -4 }} />}
-              </span>
-              <span>{t("time.today")}</span>
+            <NavLink to="/scores/results" className={({ isActive }) => `mobile-quick-item${isActive ? " active" : ""}`}>
+              <span className="mobile-quick-icon">📋</span>
+              <span>{t("nav.results")}</span>
             </NavLink>
             <NavLink to="/news" className={({ isActive }) => `mobile-quick-item${isActive ? " active" : ""}`}>
               <span className="mobile-quick-icon">📰</span>
               <span>{t("nav.news")}</span>
+            </NavLink>
+            <NavLink to="/favorites" className={({ isActive }) => `mobile-quick-item${isActive ? " active" : ""}`}>
+              <span className="mobile-quick-icon">⭐</span>
+              <span>{t("nav.favorites", "Favorites")}</span>
             </NavLink>
             <NotifQuickItem />
           </div>
@@ -396,13 +393,20 @@ export default function Navbar() {
             <nav className="ml-auto d-none d-lg-flex align-items-center" style={{ gap: 2 }}>
 
               <NavLink to="/" end className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                {t("nav.home")}
+                {t("nav.forYou", "For you")}
               </NavLink>
 
-              {/* Live Matches */}
+              <NavLink to="/scores/live" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+                {t("nav.liveShort", "Live")}
+                {liveCount > 0 && <span className="live-dot" style={{ marginLeft: 5, verticalAlign: "middle" }} />}
+              </NavLink>
+
               <NavLink to="/scores/today" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
                 {t(clubsPrimary ? "time.today" : "nav.liveMatches")}
-                {liveCount > 0 && <span className="live-dot" style={{ marginLeft: 5, verticalAlign: "middle" }} />}
+              </NavLink>
+
+              <NavLink to="/favorites" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+                {t("nav.favorites", "Favorites")}
               </NavLink>
 
               {/* Leagues dropdown */}

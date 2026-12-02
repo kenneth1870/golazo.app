@@ -30,6 +30,7 @@ const LivePage   = lazy(() => import("./pages/scores/LivePage"))
 
 // Home + secondary routes — lazy-loaded to keep initial bundle smaller
 const HomePage        = lazy(() => import("./pages/HomePage"))
+const FavoritesPage   = lazy(() => import("./pages/FavoritesPage"))
 const ResultsPage     = lazy(() => import("./pages/scores/ResultsPage"))
 const GroupStagePage  = lazy(() => import("./pages/scores/GroupStagePage"))
 const KnockoutPage    = lazy(() => import("./pages/scores/KnockoutPage"))
@@ -190,6 +191,7 @@ export default function App() {
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path="/favorites" element={<FavoritesPage />} />
 
               <Route path="/scores" element={<ScoresPage />}>
                 <Route index element={<Navigate to="/scores/today" replace />} />

@@ -9,25 +9,24 @@ const HomeIcon = () => (
     <polyline points="9 22 9 12 15 12 15 22"/>
   </svg>
 )
+const LiveIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+  </svg>
+)
 const ScoresIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="10"/>
     <polyline points="12 6 12 12 16 14"/>
   </svg>
 )
-const ResultsIcon = () => (
+const FavIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M9 11l3 3L22 4"/>
-    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
   </svg>
 )
-const NewsIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
-    <path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>
-  </svg>
-)
-const LeaguesIcon = () => (
+const MoreIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
     <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
@@ -37,58 +36,46 @@ const LeaguesIcon = () => (
     <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
   </svg>
 )
-const MundialIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10"/>
-    <line x1="2" y1="12" x2="22" y2="12"/>
-    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-  </svg>
-)
-
-function newsNavActive({ isActive }, pathname) {
-  return isActive || pathname.startsWith("/news")
-}
 
 export default function BottomNav() {
   const { t }     = useTranslation()
   const liveCount = useLiveCount()
   const { wc_paused: wcPaused = true } = useAppFocus()
   const { pathname } = useLocation()
+  const moreActive = pathname.startsWith("/leagues") || pathname.startsWith("/mundial") || pathname.startsWith("/news") || pathname.startsWith("/compare")
 
   return (
     <nav className="bottom-nav" aria-label={t("a11y.mainNav")}>
-
       <NavLink to="/" end className={({ isActive }) => `bottom-nav__item${isActive ? " bottom-nav__item--active" : ""}`}>
         <HomeIcon />
-        <span className="bottom-nav__label">{t("nav.home", "Home")}</span>
+        <span className="bottom-nav__label">{t("nav.forYou", "For you")}</span>
+      </NavLink>
+
+      <NavLink to="/scores/live" className={({ isActive }) => `bottom-nav__item${isActive ? " bottom-nav__item--active" : ""}`}>
+        <span className="bottom-nav__icon-wrap">
+          <LiveIcon />
+          {liveCount > 0 && <span className="bottom-nav__badge" aria-label={t("a11y.liveCount", { count: liveCount })} />}
+        </span>
+        <span className="bottom-nav__label">{t("nav.liveShort", "Live")}</span>
       </NavLink>
 
       <NavLink to="/scores/today" className={({ isActive }) => `bottom-nav__item${isActive ? " bottom-nav__item--active" : ""}`}>
-        <span className="bottom-nav__icon-wrap">
-          <ScoresIcon />
-          {liveCount > 0 && <span className="bottom-nav__badge" aria-label={t("a11y.liveCount", { count: liveCount })} />}
-        </span>
+        <ScoresIcon />
         <span className="bottom-nav__label">{t("time.today", "Today")}</span>
       </NavLink>
 
+      <NavLink to="/favorites" className={({ isActive }) => `bottom-nav__item${isActive ? " bottom-nav__item--active" : ""}`}>
+        <FavIcon />
+        <span className="bottom-nav__label">{t("nav.favorites", "Favorites")}</span>
+      </NavLink>
+
       <NavLink
-        to="/news?tab=foryou"
-        className={({ isActive }) => `bottom-nav__item${newsNavActive({ isActive }, pathname) ? " bottom-nav__item--active" : ""}`}
+        to={wcPaused ? "/leagues" : "/mundial"}
+        className={() => `bottom-nav__item${moreActive ? " bottom-nav__item--active" : ""}`}
       >
-        <NewsIcon />
-        <span className="bottom-nav__label">{t("nav.news", "News")}</span>
+        <MoreIcon />
+        <span className="bottom-nav__label">{t("nav.more", "More")}</span>
       </NavLink>
-
-      <NavLink to="/scores/results" className={({ isActive }) => `bottom-nav__item${isActive ? " bottom-nav__item--active" : ""}`}>
-        <ResultsIcon />
-        <span className="bottom-nav__label">{t("nav.results", "Results")}</span>
-      </NavLink>
-
-      <NavLink to={wcPaused ? "/leagues" : "/mundial"} className={({ isActive }) => `bottom-nav__item${isActive ? " bottom-nav__item--active" : ""}`}>
-        {wcPaused ? <LeaguesIcon /> : <MundialIcon />}
-        <span className="bottom-nav__label">{wcPaused ? t("nav.leagues", "Leagues") : t("nav.mundialShort", "Mundial")}</span>
-      </NavLink>
-
     </nav>
   )
 }

@@ -13,23 +13,25 @@
 [class^="icon-"],[class*=" icon-"]{font-family:'icomoon'!important;font-style:normal;font-weight:normal;-webkit-font-smoothing:antialiased}
 .icon-menu:before{content:"\e9bd"}.icon-close2:before{content:"\ea0f"}.icon-play:before{content:"\ea1c"}.icon-heart:before{content:"\e9da"}.icon-keyboard_arrow_left:before{content:"\e314"}.icon-keyboard_arrow_right:before{content:"\e315"}
 
-/* ─── CSS Variables ──────────────────────────────────── */
+/* ─── CSS Variables — Floodlight pitch night ─────────── */
 :root {
-  --bg:        #0d1117;
-  --surface:   #161b22;
-  --surface2:  #21262d;
-  --border:    rgba(255,255,255,0.08);
-  --text:      #e6edf3;
-  --muted:     #7d8590;
+  --bg:        #070b10;
+  --surface:   #0f1612;
+  --surface2:  #162018;
+  --border:    rgba(120, 200, 150, 0.10);
+  --text:      #eef5f0;
+  --muted:     #7f9588;
   --accent:    #ee1e46;
-  --accent2:   #6366f1;
-  --green:     #10b981;
+  --accent2:   #1a5c3a;
+  --pitch:     #1a5c3a;
+  --flood:     rgba(255, 244, 200, 0.06);
+  --green:     #22c55e;
   --success:   var(--green);
   --danger:    #ef4444;
   --amber:     #f59e0b;
   --away-blue: #3b82f6;
   --radius:    10px;
-  --shadow:    0 8px 32px rgba(0,0,0,0.4);
+  --shadow:    0 8px 32px rgba(0,0,0,0.55);
   --nav-height: calc(57px + env(safe-area-inset-top, 0px));
   --bottom-nav-height: 64px;
   --fixed-above-nav: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
@@ -48,6 +50,9 @@ body.light-mode {
   --text:     #1a1f2e;
   --muted:    #6b7280;
   --shadow:   0 8px 32px rgba(0,0,0,0.12);
+  --flood:    transparent;
+  --pitch:    #1a5c3a;
+  background: var(--bg);
 }
 /* Scoreboard adapts to theme */
 body.light-mode .scoreboard { background: linear-gradient(135deg,#1e2a3a 0%,#162030 100%) !important; }
@@ -137,7 +142,15 @@ body.light-mode .bottom-nav { background: rgba(244,246,249,0.97); border-top-col
 /* ─── Base ───────────────────────────────────────────── */
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'Montserrat',sans-serif;font-weight:400;line-height:1.6;overflow-x:hidden}
+body{
+  background:
+    radial-gradient(1200px 480px at 50% -120px, var(--flood), transparent 60%),
+    radial-gradient(800px 420px at 100% 20%, rgba(26,92,58,.18), transparent 55%),
+    radial-gradient(700px 380px at 0% 60%, rgba(238,30,70,.08), transparent 50%),
+    var(--bg);
+  color:var(--text);font-family:'Montserrat',sans-serif;font-weight:400;line-height:1.6;overflow-x:hidden;
+  background-attachment:fixed;
+}
 #root{min-height:100dvh}
 a{color:var(--accent);text-decoration:none;transition:.2s}
 a:hover{color:var(--accent);opacity:.85}
@@ -1687,11 +1700,35 @@ body.light-mode .date-strip__day--today{background:rgba(238,30,70,.1)}
 .bottom-nav{
   display:none;
   position:fixed;bottom:0;left:0;right:0;z-index:1100;
-  background:rgba(13,17,23,0.97);
-  border-top:1px solid rgba(255,255,255,.08);
+  background:rgba(7,11,16,0.94);
+  border-top:1px solid rgba(26,92,58,.28);
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   padding-bottom:env(safe-area-inset-bottom);
 }
+.bottom-nav__badge{border-color:#070b10}
+.tab-link--sub{font-size:.72rem;opacity:.9;padding-top:6px;padding-bottom:8px}
+.match-more-tabs{border-top:1px solid var(--border)}
+.search-empty__chip{
+  background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:7px 11px;font-size:.72rem;font-weight:700;color:var(--text);
+  cursor:pointer;font-family:inherit;
+}
+.search-empty__chip:hover{border-color:rgba(238,30,70,.45);color:#fff}
+.favorites-page__row{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;
+}
+.favorites-page__link{
+  flex:1;display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:700;min-width:0;
+}
+.favorites-page__remove,.favorites-page__chip button{
+  background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:.85rem;padding:6px;
+}
+.favorites-page__chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px 4px 4px 12px;
+}
+.favorites-page__chip a{color:var(--text);text-decoration:none;font-size:.75rem;font-weight:700}
 .bottom-nav__item{
   flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:4px;padding:10px 6px 12px;min-height:48px;

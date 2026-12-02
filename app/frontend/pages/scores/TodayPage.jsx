@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
-import { useNavigate, Link } from "react-router-dom"
+import { useNavigate, Link, useSearchParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { translateLeague, competitionRegion } from "../../i18n/leagueNames"
 import { sortCompetitionGroups } from "../../utils/leagueOrder"
@@ -300,11 +300,21 @@ export default function TodayPage() {
   const [stale, setStale]       = useState(false)
   const [alertDismissed, setAlertDismissed] = useState(false)
   const [flashIds, setFlashIds] = useState(new Set())
-  const [filterMyTeams, setFilterMyTeams] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const leagueFilter = (searchParams.get("league") || "").toUpperCase()
+  const [filterMyTeams, setFilterMyTeams] = useState(() => searchParams.get("myteams") === "1")
   const prevMatchesRef = useRef([])
   const flashTimerRef  = useRef(null)
   useEffect(() => () => clearTimeout(flashTimerRef.current), [])
+  useEffect(() => {
+    if (searchParams.get("myteams") === "1") setFilterMyTeams(true)
+  }, [searchParams])
   const navigate     = useNavigate()
+  const clearLeagueFilter = () => {
+    const next = new URLSearchParams(searchParams)
+    next.delete("league")
+    setSearchParams(next, { replace: true })
+  }
   const onMatchClick = (match) => {
     const navId = navIdFor(match)
     if (!navId) return
@@ -466,14 +476,28 @@ export default function TodayPage() {
     )
   ), [favoriteTeamNames, i18n.language])
 
-  // "My Teams" filter — only show competition blocks that include a followed team
-  const groups = filterMyTeams && favoriteTeamNames.length > 0
-    ? allGroups.filter(g => g.some(matchInvolvesAnyFav))
-    : allGroups
+  // League query + "My Teams" filter
+  const groups = useMemo(() => {
+    let next = allGroups
+    if (leagueFilter) {
+      next = next.filter(g => {
+        const code = (g[0]?.competition?.code || "").toUpperCase()
+        return code === leagueFilter
+      })
+    }
+    if (filterMyTeams && favoriteTeamNames.length > 0) {
+      next = next.filter(g => g.some(matchInvolvesAnyFav))
+    }
+    return next
+  }, [allGroups, leagueFilter, filterMyTeams, favoriteTeamNames.length, matchInvolvesAnyFav])
 
   const liveMatches = useMemo(
-    () => todayMatches.filter(m => m.status === "live"),
-    [todayMatches]
+    () => todayMatches.filter(m => {
+      if (m.status !== "live") return false
+      if (!leagueFilter) return true
+      return (m.competition?.code || "").toUpperCase() === leagueFilter
+    }),
+    [todayMatches, leagueFilter]
   )
 
   const liveCount = liveMatches.length
@@ -558,6 +582,17 @@ export default function TodayPage() {
                 }}
               >
                 {t("time.today")}
+              </button>
+            )}
+            {leagueFilter && (
+              <button
+                type="button"
+                className="filter-tab focus-brand active"
+                onClick={clearLeagueFilter}
+                style={{ fontSize: "0.68rem", fontWeight: 600 }}
+                title={t("scores.clearLeague", "Clear league filter")}
+              >
+                {translateLeague(leagueFilter, i18n.language) || leagueFilter} ✕
               </button>
             )}
             {favoriteTeamNames.length > 0 && (

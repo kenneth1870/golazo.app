@@ -1070,20 +1070,34 @@ export default function MatchShowPage() {
   const isNS        = statusShort === "NS" || statusShort === "TBD"
   const isFinished  = ["FT", "AET", "PEN"].includes(statusShort)
   const hasCommentary = (data?.events ?? []).some(e => e.comments)
-  // Dynamic tab list — "preview" prepended for pre-kickoff; "ratings"/"feed" for live/finished
-  const TAB_KEYS    = [
-    ...(isNS ? ["preview"] : []),
-    "summary",
+  // Primary tabs stay lean; secondary panels live under "More"
+  const MORE_KEYS = [
     ...(isNS ? [] : ["stats"]),
     "lineups",
     "h2h",
     ...((isLive || isFinished) ? ["ratings"] : []),
     ...((isLive || isFinished) && hasCommentary ? ["feed"] : []),
   ]
-  const TAB_LABELS  = { preview: t("match.preview"), summary: t("match.summary"), stats: t("match.stats"), lineups: t("match.lineups"), h2h: t("match.h2h"), ratings: t("match.ratings"), feed: t("match.feed") }
-  const TABS        = TAB_KEYS.map(k => ({ key: k, label: TAB_LABELS[k] ?? k }))
+  const PRIMARY_KEYS = [
+    ...(isNS ? ["preview"] : []),
+    "summary",
+    ...(MORE_KEYS.length ? ["more"] : []),
+  ]
+  const TAB_KEYS = [...PRIMARY_KEYS.filter(k => k !== "more"), ...MORE_KEYS]
+  const TAB_LABELS = {
+    preview: t("match.preview"),
+    summary: t("match.summary"),
+    more: t("match.more", "More"),
+    stats: t("match.stats"),
+    lineups: t("match.lineups"),
+    h2h: t("match.h2h"),
+    ratings: t("match.ratings"),
+    feed: t("match.feed"),
+  }
+  const moreActive = MORE_KEYS.includes(tab)
+  const PRIMARY_TABS = PRIMARY_KEYS.map(k => ({ key: k, label: TAB_LABELS[k] ?? k }))
 
-  // Swipe between tabs — only on horizontal-dominant gestures
+  // Swipe between primary + secondary tabs
   function handleTabSwipeStart(e) {
     swipeStartX.current = e.touches[0].clientX
     swipeStartY.current = e.touches[0].clientY
@@ -1093,12 +1107,13 @@ export default function MatchShowPage() {
     const dx = e.changedTouches[0].clientX - swipeStartX.current
     const dy = e.changedTouches[0].clientY - (swipeStartY.current ?? 0)
     swipeStartX.current = null
-    // Ignore if vertical scroll is dominant (prevents page-scroll conflict)
     if (Math.abs(dy) > Math.abs(dx)) return
     if (Math.abs(dx) < 60) return
-    const idx = TAB_KEYS.indexOf(tab)
-    if (dx < 0 && idx < TAB_KEYS.length - 1) setTab(TAB_KEYS[idx + 1])
-    else if (dx > 0 && idx > 0)              setTab(TAB_KEYS[idx - 1])
+    const swipeKeys = moreActive ? MORE_KEYS : PRIMARY_KEYS.filter(k => k !== "more").concat(MORE_KEYS[0] ? [MORE_KEYS[0]] : [])
+    const idx = swipeKeys.indexOf(moreActive ? tab : (tab === "more" ? MORE_KEYS[0] : tab))
+    if (idx < 0) return
+    if (dx < 0 && idx < swipeKeys.length - 1) setTab(swipeKeys[idx + 1])
+    else if (dx > 0 && idx > 0) setTab(swipeKeys[idx - 1])
   }
 
   return (
@@ -1203,26 +1218,42 @@ export default function MatchShowPage() {
         )
       }
 
-      {/* Tab bar — always visible */}
+      {/* Tab bar — Summary first; stats/lineups/H2H under More */}
       <div className="tab-bar sticky-tabs">
         <div className="container" style={{ maxWidth: 740 }}>
           <div className="tab-bar__inner tab-bar__inner--scroll">
-            {TABS.map(({ key, label }) => (
+            {PRIMARY_TABS.map(({ key, label }) => (
               <button
                 key={key}
-                className={`tab-link${tab === key ? " tab-link--active" : ""}`}
-                onClick={() => setTab(key)}
+                className={`tab-link${(key === "more" ? moreActive : tab === key) ? " tab-link--active" : ""}`}
+                onClick={() => setTab(key === "more" ? (moreActive ? tab : MORE_KEYS[0]) : key)}
               >
                 {label}
                 {key === "summary" && eventCount > 0 && (
                   <span className="tab-count">{eventCount}</span>
                 )}
-                {((key === "stats" && hasStats) || (key === "lineups" && hasLineups) || (key === "h2h" && hasH2H)) && (
+                {key === "more" && (hasStats || hasLineups || hasH2H) && (
                   <span className="tab-dot" />
                 )}
               </button>
             ))}
           </div>
+          {moreActive && (
+            <div className="tab-bar__inner tab-bar__inner--scroll match-more-tabs" style={{ paddingTop: 0 }}>
+              {MORE_KEYS.map(key => (
+                <button
+                  key={key}
+                  className={`tab-link tab-link--sub${tab === key ? " tab-link--active" : ""}`}
+                  onClick={() => setTab(key)}
+                >
+                  {TAB_LABELS[key]}
+                  {((key === "stats" && hasStats) || (key === "lineups" && hasLineups) || (key === "h2h" && hasH2H)) && (
+                    <span className="tab-dot" />
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

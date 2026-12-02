@@ -21,18 +21,19 @@ export default function ScoresPage() {
   )
 
   const TABS = [
-    { path: "/scores/today",    label: t("scores.tabToday",   t("time.today")),        live: liveCount > 0 },
-    ...(liveCount > 0 ? [{ path: "/scores/live", label: t("scores.tabLive", t("nav.live")), live: true }] : []),
-    { path: "/scores/results",  label: t("scores.tabResults",  t("nav.results"))  },
+    { path: "/scores/today",   label: t("scores.tabToday", t("time.today")), live: liveCount > 0 },
+    { path: "/scores/live",    label: t("scores.tabLive", t("nav.live")), live: true },
+    { path: "/scores/results", label: t("scores.tabResults", t("nav.results")) },
     ...(!wcPaused ? [
-      { path: "/mundial/groups",   label: t("scores.tabGroups",   t("nav.groupStage")) },
-      { path: "/mundial/knockout", label: t("scores.tabBracket",  t("nav.knockout"))  },
+      { path: "/mundial/groups",   label: t("scores.tabGroups", t("nav.groupStage")) },
+      { path: "/mundial/knockout", label: t("scores.tabBracket", t("nav.knockout")) },
     ] : []),
   ]
 
   return (
-    <div>
-      <div className="tab-bar sticky-tabs">
+    <div className="scores-page">
+      {/* Desktop-only: Live/Today live in bottom nav on mobile */}
+      <div className="tab-bar sticky-tabs scores-chrome-tabs d-none d-lg-block">
         <div className="container">
           <div className="tab-bar__inner tab-bar__inner--scroll">
             {TABS.map(tab => (

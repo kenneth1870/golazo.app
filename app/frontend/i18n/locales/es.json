@@ -11,9 +11,11 @@
   },
   "nav": {
     "home": "Inicio",
+    "forYou": "Para ti",
     "scores": "Marcadores",
     "liveMatches": "Marcadores",
     "live": "En Vivo",
+    "liveShort": "En vivo",
     "results": "Resultados",
     "groupStage": "Fase de Grupos",
     "knockout": "Eliminatorias",
@@ -29,12 +31,23 @@
     "leagues": "Ligas",
     "standings": "Clasificación",
     "news": "Noticias",
+    "favorites": "Favoritos",
+    "more": "Más",
     "search": "Buscar",
     "back": "Volver",
     "allGroups": "Todos los Grupos",
     "mundialShort": "Mundial",
     "predictor": "Predictor",
     "leaderboard": "Ranking"
+  },
+  "favorites": {
+    "metaTitle": "Tus favoritos",
+    "metaDesc": "Equipos y ligas que sigues en Golazo.",
+    "subtitle": "Sigue clubes y ligas para un feed Para ti más limpio y alertas más rápidas.",
+    "teams": "Equipos",
+    "leagues": "Ligas",
+    "addTeams": "Agregar clubes",
+    "remove": "Quitar"
   },
   "hero": {
     "title": "Marcadores en Vivo, Estadísticas y Noticias",
@@ -246,6 +259,7 @@
     "bestThirds": "Mejores Terceros"
   },
   "match": {
+    "more": "Más",
     "summary": "Resumen",
     "stats": "Estadísticas",
     "lineups": "Alineaciones",
@@ -658,6 +672,8 @@
     "placeholder": "Buscar equipos, jugadores, partidos…",
     "noResults": "Sin resultados para \"{{query}}\"",
     "hint": "Busca equipos, jugadores o partidos",
+    "yourClubs": "Tus clubes",
+    "quickLeagues": "Ligas populares",
     "navigate": "↑↓ navegar",
     "select": "↵ seleccionar",
     "close": "esc cerrar"

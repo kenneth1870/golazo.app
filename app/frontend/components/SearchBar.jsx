@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next"
 import { resolveTeamLogo } from "../i18n/teamNames"
 import { clubTeamPath } from "../utils/clubTeamPath"
 import { fetchJson } from "../utils/fetchJson"
+import { useFavorites } from "../hooks/useFavorites"
+import { CLUB_CHIPS } from "./ClubCompetitionChips"
 
 function FlagOrInitials({ name, flagUrl, size = 24 }) {
   const [err, setErr] = useState(false)
@@ -41,6 +43,7 @@ export default function SearchBar({ onClose, returnFocusRef }) {
   const [focused, setFocused] = useState(0)
   const [retryTick, setRetryTick] = useState(0)
   const navigate  = useNavigate()
+  const { favoriteTeams } = useFavorites()
   const inputRef     = useRef(null)
   const dialogRef    = useRef(null)
   const timerRef     = useRef(null)
@@ -308,8 +311,55 @@ export default function SearchBar({ onClose, returnFocusRef }) {
             {t("search.noResults", { query })}
           </div>
         ) : (
-          <div style={{ padding: "20px 16px", fontSize: "0.78rem", color: "var(--muted)" }}>
-            {t("search.hint")}
+          <div className="search-empty" style={{ padding: "16px" }}>
+            <div style={{ fontSize: "0.78rem", color: "var(--muted)", marginBottom: 14 }}>
+              {t("search.hint")}
+            </div>
+            {favoriteTeams.length > 0 && (
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ fontSize: ".62rem", fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 8 }}>
+                  {t("search.yourClubs", "Your clubs")}
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {favoriteTeams.slice(0, 6).map(team => (
+                    <button
+                      key={`fav-${team.id}`}
+                      type="button"
+                      className="search-empty__chip"
+                      onClick={() => {
+                        const path = team.league_code
+                          ? clubTeamPath(team.league_code, team.slug || team.name)
+                          : team.id ? `/teams/${team.id}` : "/"
+                        navigate(path)
+                        close()
+                      }}
+                    >
+                      {team.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div>
+              <div style={{ fontSize: ".62rem", fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 8 }}>
+                {t("search.quickLeagues", "Popular leagues")}
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {CLUB_CHIPS.slice(0, 6).map(({ emoji, key, code }) => (
+                  <button
+                    key={code}
+                    type="button"
+                    className="search-empty__chip"
+                    onClick={() => {
+                      navigate(`/scores/today?league=${encodeURIComponent(code)}`)
+                      close()
+                    }}
+                  >
+                    {emoji} {t(key)}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 

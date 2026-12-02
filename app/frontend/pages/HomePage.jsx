@@ -764,7 +764,43 @@ export default function HomePage() {
         <OfflineBanner stale={todayStale || newsStale || matchesStale} onRetry={refreshAll} />
       </div>
 
-      <div className="container home-today-section" style={{ paddingTop: clubsPrimary ? 12 : 24, paddingBottom: 0 }}>
+      {/* For you — favorites first, then a compact live/today slice */}
+      <div className="container" style={{ paddingTop: clubsPrimary ? 16 : 24, paddingBottom: 4 }}>
+        <div className="home-favorite-bar" style={{ marginBottom: 10, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          <span style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--muted)" }}>
+            {fav ? t("home.yourTeam", "Your Team") : t("home.followTeam", "Follow a team")}
+          </span>
+          <Link to="/favorites" style={{ fontSize: ".72rem", fontWeight: 700, color: "var(--accent)", textDecoration: "none" }}>
+            {t("nav.favorites", "Favorites")} →
+          </Link>
+        </div>
+        <FavoriteTeamPicker />
+        {fav ? (
+          <div style={{ marginTop: 10 }}>
+            <FavoriteTeamCard fav={fav} upcomingMatches={favUpcoming} navigate={navigate} t={t} clubsPrimary={clubsPrimary} wcPaused={wcPaused} suppressLive={todayLiveCount > 0} />
+          </div>
+        ) : (
+          <div className="home-follow-cta" style={{ marginTop: 10 }}>
+            <p>{t(clubsPrimary ? "news.forYouEmptyHintClubs" : "news.forYouEmptyHint")}</p>
+            {clubsPrimary && (
+              <Link to="/favorites" className="btn btn-primary btn-sm">{t("nav.favorites", "Favorites")}</Link>
+            )}
+          </div>
+        )}
+        {clubsPrimary && favoriteTeamNames.length > 0 && (
+          <div style={{ marginTop: 16 }}>
+            <YourMatchesSection
+              todayMatches={todayMatches}
+              favoriteTeamNames={favoriteTeamNames}
+              navigate={navigate}
+              t={t}
+              excludeLive={todayLiveCount > 0}
+            />
+          </div>
+        )}
+      </div>
+
+      <div className="container home-today-section" style={{ paddingTop: 8, paddingBottom: 0 }}>
         <TodayMatchesSection
           todayMatches={todayMatches}
           upcomingPreview={upcomingPreview}
@@ -776,15 +812,6 @@ export default function HomePage() {
           clubsPrimary={clubsPrimary}
           favoriteTeamNames={favoriteTeamNames}
         />
-        {clubsPrimary && favoriteTeamNames.length > 0 && (
-          <YourMatchesSection
-            todayMatches={todayMatches}
-            favoriteTeamNames={favoriteTeamNames}
-            navigate={navigate}
-            t={t}
-            excludeLive={todayLiveCount > 0}
-          />
-        )}
       </div>
 
       {clubsPrimary && (
@@ -792,26 +819,6 @@ export default function HomePage() {
           <ClubCompetitionChips />
         </div>
       )}
-
-      {/* ── Favorite team section ── */}
-      <div className="container" style={{ paddingTop: 16, paddingBottom: 4 }}>
-        <div className="home-favorite-bar" style={{ marginBottom: 10 }}>
-          <span style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--muted)" }}>
-            {fav ? t("home.yourTeam", "Your Team") : t("home.followTeam", "Follow a team")}
-          </span>
-          <FavoriteTeamPicker />
-        </div>
-        {fav ? (
-          <FavoriteTeamCard fav={fav} upcomingMatches={favUpcoming} navigate={navigate} t={t} clubsPrimary={clubsPrimary} wcPaused={wcPaused} suppressLive={todayLiveCount > 0} />
-        ) : (
-          <div className="home-follow-cta">
-            <p>{t(clubsPrimary ? "news.forYouEmptyHintClubs" : "news.forYouEmptyHint")}</p>
-            {clubsPrimary && (
-              <Link to="/leagues" className="btn btn-primary btn-sm">{t("nav.leagues")}</Link>
-            )}
-          </div>
-        )}
-      </div>
 
       {/* ── Latest News ── */}
       <div className="latest-news">
