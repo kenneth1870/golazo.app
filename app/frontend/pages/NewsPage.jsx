@@ -415,10 +415,10 @@ export default function NewsPage() {
                 {t(clubsPrimary ? "news.forYouEmptyHintClubs" : "news.forYouEmptyHint")}
               </p>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", marginTop: 12 }}>
+                <Link to="/favorites" className="btn btn-primary btn-sm">{t("nav.favorites")}</Link>
                 {clubsPrimary && (
-                  <Link to="/leagues" className="btn btn-primary btn-sm">{t("nav.leagues")}</Link>
+                  <Link to="/leagues" className="btn btn-outline-light btn-sm">{t("nav.leagues")}</Link>
                 )}
-                <Link to="/" className="btn btn-outline-light btn-sm">{t("home.followTeam")}</Link>
               </div>
             </div>
           </div>
@@ -439,6 +439,19 @@ export default function NewsPage() {
             <div className="empty-state">
               <div className="empty-state__icon">📰</div>
               <h3>{searching ? t("news.searchEmpty") : t("news.noArticles")}</h3>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", marginTop: 12 }}>
+                {searching ? (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => { setSearchInput(""); setSearchQuery("") }}
+                  >
+                    {t("news.clearSearch")}
+                  </button>
+                ) : (
+                  <Link to="/news" className="btn btn-outline-light btn-sm">{t("news.browseAll")}</Link>
+                )}
+              </div>
             </div>
           ) : visible.length > 0 ? (
             <>

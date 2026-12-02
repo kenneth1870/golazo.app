@@ -562,9 +562,7 @@ export default function HomePage() {
         ) : (
           <div className="home-follow-cta" style={{ marginTop: 10 }}>
             <p>{t(clubsPrimary ? "news.forYouEmptyHintClubs" : "news.forYouEmptyHint")}</p>
-            {clubsPrimary && (
-              <Link to="/favorites" className="btn btn-primary btn-sm">{t("nav.favorites", "Favorites")}</Link>
-            )}
+            <Link to="/favorites" className="btn btn-primary btn-sm">{t("nav.favorites", "Favorites")}</Link>
           </div>
         )}
         {clubsPrimary && favoriteTeamNames.length > 0 && (

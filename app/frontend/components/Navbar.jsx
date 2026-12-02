@@ -417,7 +417,7 @@ export default function Navbar() {
               </NavLink>
 
               <NavLink to="/scores/today" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                {t(clubsPrimary ? "time.today" : "nav.liveMatches")}
+                {t("time.today")}
               </NavLink>
 
               <NavLink to="/favorites" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>

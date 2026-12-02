@@ -167,6 +167,8 @@
     "metaDesc": "Marcadores en vivo, resultados y calendario de Premier League, La Liga, Champions League y más de 100 competiciones.",
     "metaDescResults": "Resultados de fútbol — partidos finalizados con goles y marcadores finales.",
     "noLiveClubs": "Ningún partido en vivo ahora",
+    "clearLeague": "Quitar filtro de liga",
+    "browseLive": "En vivo",
     "metaTitleWC": "Marcadores — Mundial 2026",
     "metaDescWC": "Marcadores en vivo, resultados y calendario del Mundial FIFA 2026 y todas las competiciones.",
     "viewFullMatch": "Ver partido →",
@@ -238,6 +240,13 @@
     "venueMatchesTitle": "Partidos en este estadio",
     "venueNoMatches": "No hay partidos asignados a este estadio aún.",
     "venuesLoadError": "No se pudieron cargar los estadios.",
+    "venueNotFound": "Estadio no encontrado.",
+    "venueMetaTitle": "{{name}} — Mundial 2026",
+    "venueMetaDesc": "{{name}}, {{city}}. Capacidad: {{capacity}}. Partidos del FIFA Mundial 2026.",
+    "venueFallbackTitle": "Estadio",
+    "matches": "Partidos",
+    "played": "Jugados",
+    "upcoming": "Próximos",
     "tabNavTeams": "Equipos",
     "tabNavSchedule": "Calend.",
     "tabNavVenues": "Sedes",
@@ -325,6 +334,8 @@
     "relatedNews": "Noticias Relacionadas",
     "ratings": "⭐ Valoraciones",
     "feed": "📝 Crónica",
+    "noCommentary": "Sin crónica aún",
+    "round": "Jornada",
     "aiGeneratedBy": "Generado por Claude AI",
     "preview": "Vista Previa",
     "matchPrediction": "Predicción",
@@ -348,7 +359,7 @@
     "ratingsEmpty": "Sin valoraciones aún",
     "ratingsAppear": "Las valoraciones aparecen durante o tras el partido",
     "info": "Info del Partido",
-    "statStatsSnapshot": "Stats",
+    "statStatsSnapshot": "Estadísticas",
     "statBallPossession": "Posesión del Balón",
     "statShots": "Tiros",
     "statTotalShots": "Tiros Totales",
@@ -450,7 +461,8 @@
     "notFound": "Liga no encontrada",
     "notFoundDesc": "Esta competición no existe o aún no está disponible.",
     "noFixtures": "Sin partidos programados",
-    "noFixturesDesc": "Vuelve más tarde para la próxima jornada."
+    "noFixturesDesc": "Vuelve más tarde para la próxima jornada.",
+    "noStandings": "Clasificación aún no disponible para esta competición."
   },
   "news": {
     "title": "Noticias",
@@ -476,6 +488,8 @@
     "leagueNews": "Noticias de {{league}}",
     "searchPlaceholder": "Buscar noticias…",
     "searchEmpty": "No hay resultados para tu búsqueda",
+    "clearSearch": "Borrar búsqueda",
+    "browseAll": "Todas las noticias",
     "loadingBody": "Cargando artículo…",
     "readingTime": "{{count}} min de lectura",
     "readingTime_one": "{{count}} min de lectura",
@@ -550,7 +564,8 @@
     "groupStanding": "Clasificación del Grupo",
     "liveMatches": "Partidos en Vivo",
     "upcoming": "Próximos",
-    "results": "Resultados"
+    "results": "Resultados",
+    "notFound": "Equipo no encontrado"
   },
   "leaderboard": {
     "title": "Clasificación de Predicciones",
@@ -569,6 +584,10 @@
     "changeName": "Cambiar nombre",
     "myPredictions": "Mis Predicciones",
     "yourGuess": "Tu predicción",
+    "save": "Guardar",
+    "namePlaceholder": "Tu nombre para mostrar…",
+    "nameUpdated": "✓ Nombre actualizado en todas tus predicciones",
+    "loadError": "No se pudo cargar la clasificación.",
     "metaTitle": "Clasificación de Predicciones",
     "metaDesc": "Quién acertó más marcadores del Mundial FIFA 2026."
   },
@@ -653,8 +672,8 @@
     "disable": "Desactivar notificaciones",
     "enableShort": "Activar notificaciones de goles",
     "installForNotif": "Instala la app para recibir notificaciones",
-    "notifOn": "Notif. On",
-    "notifOff": "Notif. Off",
+    "notifOn": "Con alertas",
+    "notifOff": "Sin alertas",
     "installApp": "Instalar app",
     "iosInstallTitle": "Añade Golazo a tu inicio",
     "iosInstallBody": "Para recibir alertas de goles en iOS, primero instala la app: toca Compartir (□↑) y luego Añadir a pantalla de inicio.",
@@ -685,7 +704,8 @@
     "quickLeagues": "Ligas populares",
     "navigate": "↑↓ navegar",
     "select": "↵ seleccionar",
-    "close": "esc cerrar"
+    "close": "esc cerrar",
+    "title": "Buscar"
   },
   "install": {
     "addToHomeScreen": "Añadir a la pantalla de inicio",
@@ -714,7 +734,7 @@
     "statOffsides": "Fuera de Juego",
     "statGoalkeeperSaves": "Paradas del Portero",
     "statPassesAccuracy": "Precisión de Pases",
-    "statStatsSnapshot": "Stats"
+    "statStatsSnapshot": "Estadísticas"
   },
   "onboarding": {
     "welcome": "¡Bienvenido a Golazo! ⚽",
@@ -805,6 +825,8 @@
     "reactWith": "Reaccionar con {{label}}",
     "prevDay": "Día anterior",
     "nextDay": "Día siguiente",
-    "skipToContent": "Saltar al contenido"
+    "skipToContent": "Saltar al contenido",
+    "prevMatch": "Partido anterior",
+    "nextMatch": "Partido siguiente"
   }
 }

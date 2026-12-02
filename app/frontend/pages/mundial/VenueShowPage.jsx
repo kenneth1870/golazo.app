@@ -40,8 +40,16 @@ export default function VenueShowPage() {
   useEffect(() => { load() }, [load])
 
   usePageMeta(
-    venue ? `${venue.name} — Mundial 2026` : "Estadio",
-    venue ? `${venue.name}, ${venue.city}. Capacidad: ${venue.capacity?.toLocaleString()}. Partidos del FIFA Mundial 2026.` : ""
+    venue
+      ? t("mundial.venueMetaTitle", { name: venue.name })
+      : t("mundial.venueFallbackTitle"),
+    venue
+      ? t("mundial.venueMetaDesc", {
+          name: venue.name,
+          city: venue.city,
+          capacity: venue.capacity?.toLocaleString() ?? "—",
+        })
+      : ""
   )
 
   if (loading) {
@@ -57,7 +65,7 @@ export default function VenueShowPage() {
     return (
       <div className="site-section container" style={{ textAlign: "center", padding: "48px 16px" }}>
         <div style={{ fontSize: "3rem", marginBottom: 12 }}>🏟️</div>
-        <p style={{ color: "var(--muted)" }}>Estadio no encontrado.</p>
+        <p style={{ color: "var(--muted)" }}>{t("mundial.venueNotFound")}</p>
         <Link to="/mundial/venues" style={{ color: "var(--accent)" }}>← {t("mundial.venuesTitle")}</Link>
       </div>
     )
@@ -161,9 +169,9 @@ export default function VenueShowPage() {
             {/* Stats chips */}
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <StatChip label={t("mundial.capacity")} value={venue.capacity?.toLocaleString()} />
-              {venue.matches?.length > 0 && <StatChip label="Partidos" value={venue.matches.length} />}
-              {played > 0 && <StatChip label="Jugados" value={played} color="#10b981" />}
-              {upcoming > 0 && <StatChip label="Próximos" value={upcoming} color="var(--accent)" />}
+              {venue.matches?.length > 0 && <StatChip label={t("mundial.matches")} value={venue.matches.length} />}
+              {played > 0 && <StatChip label={t("mundial.played")} value={played} color="#10b981" />}
+              {upcoming > 0 && <StatChip label={t("mundial.upcoming")} value={upcoming} color="var(--accent)" />}
             </div>
           </div>
         </div>
@@ -176,7 +184,7 @@ export default function VenueShowPage() {
             <div style={{ marginBottom: 24 }}>
               <div className="title-section">
                 <h2 className="heading" style={{ fontSize: "1rem" }}>
-                  <span className="match-status-live" style={{ marginRight: 8 }}><span className="live-dot" />EN VIVO</span>
+                  <span className="match-status-live" style={{ marginRight: 8 }}><span className="live-dot" />{t("status.live")}</span>
                 </h2>
               </div>
               <div className="match-section">
@@ -184,7 +192,7 @@ export default function VenueShowPage() {
                   <MatchRow
                     key={m.id}
                     match={m}
-                    metaLabel={m.round || (m.group_stage ? `Group ${m.group_stage}` : undefined)}
+                    metaLabel={m.round || (m.group_stage ? t("nav.group", { letter: m.group_stage }) : undefined)}
                     onClick={navIdFor(m) ? () => navigateToMatch(navigate, m) : undefined}
                   />
                 ))}
@@ -204,7 +212,7 @@ export default function VenueShowPage() {
                     <MatchRow
                       key={m.id}
                       match={m}
-                      metaLabel={m.round || (m.group_stage ? `Group ${m.group_stage}` : undefined)}
+                      metaLabel={m.round || (m.group_stage ? t("nav.group", { letter: m.group_stage }) : undefined)}
                       onClick={navIdFor(m) ? () => navigateToMatch(navigate, m) : undefined}
                     />
                   ))}

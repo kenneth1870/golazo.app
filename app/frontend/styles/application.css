@@ -1707,9 +1707,8 @@ body.light-mode .date-strip__day--today{background:rgba(238,30,70,.1)}
 }
 .bottom-nav__badge{border-color:var(--bg)}
 body.light-mode .bottom-nav__badge{border-color:var(--bg)}
-.scores-chrome-tabs--mobile .tab-link{font-size:.72rem;padding-top:8px;padding-bottom:8px}
 .tab-link--sub{font-size:.72rem;opacity:.9;padding-top:6px;padding-bottom:8px}
-.match-more-tabs{border-top:1px solid var(--border)}
+.home-today-section{padding-top:8px}
 .match-more-select-wrap{padding:8px 0 10px}
 .match-more-select{
   width:100%;max-width:280px;appearance:none;
@@ -1763,7 +1762,6 @@ body.light-mode .bottom-nav__badge{border-color:var(--bg)}
 }
 .bottom-nav__item svg{flex-shrink:0;transition:transform .15s;width:22px;height:22px}
 .bottom-nav__item:active svg{transform:scale(.88)}
-.bottom-nav__item--btn{font-family:inherit}
 .bottom-nav__icon-wrap{position:relative;display:inline-flex}
 .bottom-nav__badge{
   position:absolute;top:-2px;right:-4px;

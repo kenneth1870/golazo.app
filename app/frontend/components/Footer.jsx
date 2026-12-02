@@ -35,8 +35,10 @@ export default function Footer() {
           <div className="footer-col">
             <h4 className="footer-col__title">{t("nav.scores")}</h4>
             <ul className="footer-links">
+              <li><Link to="/scores/live">{t("nav.liveShort", "Live")}</Link></li>
               <li><Link to="/scores/today">{t("time.today")}</Link></li>
               <li><Link to="/scores/results">{t("nav.results")}</Link></li>
+              <li><Link to="/favorites">{t("nav.favorites")}</Link></li>
               {!wcPaused && (
                 <>
                   <li><Link to="/mundial/groups">{t("nav.groupStage")}</Link></li>

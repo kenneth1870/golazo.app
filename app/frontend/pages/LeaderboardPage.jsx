@@ -147,7 +147,7 @@ export default function LeaderboardPage() {
                 value={nameInput}
                 onChange={e => setNameInput(e.target.value.slice(0, 32))}
                 onKeyDown={e => e.key === "Enter" && saveName()}
-                placeholder="Your display name…"
+                placeholder={t("leaderboard.namePlaceholder")}
                 maxLength={32}
                 autoFocus
                 style={{
@@ -164,11 +164,11 @@ export default function LeaderboardPage() {
                   padding: "7px 14px", color: "#fff", fontWeight: 700, fontSize: "0.82rem",
                   cursor: nameInput.trim() ? "pointer" : "default", opacity: nameInput.trim() ? 1 : 0.5,
                 }}
-              >Save</button>
+              >{t("leaderboard.save")}</button>
             </div>
           )}
           {nameSaved && (
-            <div style={{ marginTop: 8, color: "#10b981", fontSize: "0.75rem", fontWeight: 700 }}>✓ Name updated on all your predictions</div>
+            <div style={{ marginTop: 8, color: "#10b981", fontSize: "0.75rem", fontWeight: 700 }}>{t("leaderboard.nameUpdated")}</div>
           )}
         </div>
 

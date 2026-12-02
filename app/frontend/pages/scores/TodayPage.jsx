@@ -279,6 +279,10 @@ function TodayEmptyState({ label, t }) {
       <div className="empty-state__icon" aria-hidden="true">📅</div>
       <h3>{t("time.noMatches", { date: label })}</h3>
       <p>{t("time.tryDifferent")}</p>
+      <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", marginTop: 12 }}>
+        <Link to="/scores/live" className="btn btn-primary btn-sm">{t("scores.browseLive", t("nav.liveShort"))}</Link>
+        <Link to="/favorites" className="btn btn-outline-light btn-sm">{t("nav.favorites")}</Link>
+      </div>
     </div>
   )
 }

@@ -1,4 +1,7 @@
+import { useTranslation } from "react-i18next"
+
 export default function MatchCommentaryPanel({ events, homeTeamRaw, homeName, awayName }) {
+  const { t } = useTranslation()
   const feedItems = [...(events ?? [])]
     .filter(e => e.comments || e.type === "Goal" || e.type === "Card" || e.type === "Var")
     .reverse()
@@ -6,7 +9,7 @@ export default function MatchCommentaryPanel({ events, homeTeamRaw, homeName, aw
   if (!feedItems.length) return (
     <div className="empty-state" style={{ paddingTop: 40 }}>
       <div className="empty-state__icon">📝</div>
-      <h3>No commentary yet</h3>
+      <h3>{t("match.noCommentary", "No commentary yet")}</h3>
     </div>
   )
 
@@ -20,7 +23,7 @@ export default function MatchCommentaryPanel({ events, homeTeamRaw, homeName, aw
 
   return (
     <section className="match-section">
-      <h3 className="match-section__title" style={{ marginBottom: 12 }}>📝 Match Feed</h3>
+      <h3 className="match-section__title" style={{ marginBottom: 12 }}>{t("match.feed")}</h3>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {feedItems.map((e, i) => {
           const isHome = e.team?.name === homeTeamRaw
