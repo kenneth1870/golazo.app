@@ -3,6 +3,10 @@ class ResyncAllWcMatchesJob < ApplicationJob
 
   def perform
     return if AppFocus.wc_paused?
+    unless FootballApiConfig.configured?
+      Rails.logger.warn("[ResyncAllWcMatchesJob] Skipping — APISPORTS_KEY not configured")
+      return
+    end
 
     Rails.logger.info("[ResyncAllWcMatchesJob] Starting full WC data heal")
     sync    = WorldCupSync.new(competition_code: "WC")

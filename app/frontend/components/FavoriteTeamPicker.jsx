@@ -193,7 +193,7 @@ export default function FavoriteTeamPicker() {
         )}
         {!teamsLoading && !teamsError && filtered.map(tm => (
           <button
-            key={tm.id}
+            key={tm.league_code ? `${tm.league_code}/${tm.name}` : (tm.id ?? tm.name)}
             role="option"
             aria-selected={fav?.id === tm.id}
             onClick={() => pick(tm)}

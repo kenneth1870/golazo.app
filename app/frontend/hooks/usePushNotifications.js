@@ -210,7 +210,7 @@ export function usePushNotifications() {
 
   const iosSafari = isIosSafari()
   const isIosPwa = iosSafari && isStandalone()
-  const needsIosInstall = iosSafari && !isIosPwa
+  const needsIosInstall = pushEnabled && iosSafari && !isIosPwa
 
   const teamsSubscribed = useCallback((teamNames) => {
     if (!subscribed) return false

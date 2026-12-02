@@ -49,7 +49,7 @@ export default function VenuesPage() {
     return acc
   }, {})
 
-  const slugify = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+  const slugify = (name) => (name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
 
   return (
     <div className="site-section">
@@ -66,7 +66,10 @@ export default function VenuesPage() {
                   <div
                     className="venue-card"
                     style={{ cursor: "pointer" }}
-                    onClick={() => navigate(`/mundial/venues/${slugify(v.name)}`)}
+                    onClick={() => {
+                      const s = slugify(v.name)
+                      if (s) navigate(`/mundial/venues/${s}`)
+                    }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                       <div>

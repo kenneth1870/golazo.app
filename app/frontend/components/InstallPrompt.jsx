@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useTranslation } from "react-i18next"
 import { claimPrompt, releasePrompt } from "../utils/promptCoordinator"
 import { hasInstallNudge } from "../utils/installNudge"
@@ -59,30 +59,53 @@ function AndroidBanner({ onInstall, onDismiss }) {
 // ── Main component ────────────────────────────────────
 // Note: iOS Safari install instructions are handled by IosInstallGuide.jsx.
 // This component only handles the Android/Chrome beforeinstallprompt flow.
+// Always listen for beforeinstallprompt (Chrome fires it once); only gate display.
 export default function InstallPrompt({ paused = false }) {
   const [deferredPrompt, setDeferredPrompt] = useState(null)
   const [showAndroid, setShowAndroid]       = useState(false)
+  const showTimerRef = useRef(null)
 
   useEffect(() => {
-    if (paused) return
     // iOS Safari is handled by IosInstallGuide — skip here to avoid double prompts
     if (isIosSafari()) return
     if (isStandalone()) return
     if (wasDismissed()) return
-    const onboardedAt = parseInt(storageGet("golazo_onboarded_at") || "0", 10)
-    const nudged = hasInstallNudge()
-    if (onboardedAt && !nudged && Date.now() - onboardedAt < 60 * 60 * 1000) return
 
     const handler = e => {
       e.preventDefault()
       setDeferredPrompt(e)
-      setTimeout(() => {
-        if (claimPrompt("android-install")) setShowAndroid(true)
-      }, nudged ? 2500 : 12000)
     }
     window.addEventListener("beforeinstallprompt", handler)
     return () => window.removeEventListener("beforeinstallprompt", handler)
-  }, [paused])
+  }, [])
+
+  useEffect(() => {
+    if (paused) {
+      if (showTimerRef.current) clearTimeout(showTimerRef.current)
+      showTimerRef.current = null
+      if (showAndroid) {
+        releasePrompt("android-install")
+        setShowAndroid(false)
+      }
+      return
+    }
+    if (!deferredPrompt || showAndroid) return
+    if (wasDismissed()) return
+    if (isStandalone()) return
+
+    const onboardedAt = parseInt(storageGet("golazo_onboarded_at") || "0", 10)
+    const nudged = hasInstallNudge()
+    if (onboardedAt && !nudged && Date.now() - onboardedAt < 60 * 60 * 1000) return
+
+    showTimerRef.current = setTimeout(() => {
+      if (claimPrompt("android-install")) setShowAndroid(true)
+    }, nudged ? 2500 : 12000)
+
+    return () => {
+      if (showTimerRef.current) clearTimeout(showTimerRef.current)
+      showTimerRef.current = null
+    }
+  }, [paused, deferredPrompt, showAndroid])
 
   function dismiss() {
     releasePrompt("android-install")
@@ -100,6 +123,6 @@ export default function InstallPrompt({ paused = false }) {
     setShowAndroid(false)
   }
 
-  if (showAndroid) return <AndroidBanner onInstall={install} onDismiss={dismiss} />
-  return null
+  if (paused || !showAndroid) return null
+  return <AndroidBanner onInstall={install} onDismiss={dismiss} />
 }

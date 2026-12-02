@@ -6,6 +6,8 @@ class RecalculateStandingsJob < ApplicationJob
   discard_on(ActiveJob::DeserializationError)
 
   def perform
+    return if AppFocus.wc_paused?
+
     lock_key = "recalculate_standings_running"
 
     wc = Competition.find_by(code: "WC")
@@ -33,6 +35,7 @@ class RecalculateStandingsJob < ApplicationJob
       return
     end
     backfill_group_stage_for_wc(wc) if wc
+    # DB-only path — WorldCupSync#api is lazy and unused here
     sync = WorldCupSync.new(competition_code: "WC")
     sync.recalculate_standings_from_results
     WorldCupKnockout.rebuild!

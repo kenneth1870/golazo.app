@@ -177,7 +177,10 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
 
   const goNext = () => {
     setAnimating(true)
-    setTimeout(() => { setStep(s => s + 1); setAnimating(false) }, 220)
+    setTimeout(() => {
+      setStep(s => s + 1)
+      setAnimating(false)
+    }, 220)
   }
 
   const finish = useCallback(() => {
@@ -230,6 +233,8 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
   }
 
   const visibleLeagues = LEAGUE_DEFS.filter(l => !wcPaused || l.code !== "WC")
+  // Push step is omitted while PUSH_NOTIFICATIONS is paused — leagues must finish, not goNext.
+  const showNotifStep = !!pushEnabled
 
   const steps = [
     {
@@ -391,11 +396,13 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
           })}
         </div>
       ),
-      cta: t("onboarding.continue", "Continue"),
-      ctaAction: goNext,
+      cta: showNotifStep
+        ? t("onboarding.continue", "Continue")
+        : t("onboarding.letsGo", "Let's go!"),
+      ctaAction: showNotifStep ? goNext : finish,
       skip: true,
     },
-    {
+    ...(showNotifStep ? [{
       key: "notifications",
       title: t("onboarding.alerts", "Never miss a goal ⚽"),
       subtitle: onIosSafari && !onIosPwa
@@ -483,11 +490,21 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
       cta: t("onboarding.letsGo", "Let's go!"),
       ctaAction: finish,
       skip: false,
-    },
-  ].filter(s => pushEnabled || s.key !== "notifications")
+    }] : []),
+  ]
 
-  const current = steps[step]
-  const total   = steps.length
+  const total = steps.length
+  const safeStep = Math.min(Math.max(step, 0), Math.max(total - 1, 0))
+  const current = steps[safeStep]
+
+  useEffect(() => {
+    if (step !== safeStep) setStep(safeStep)
+  }, [step, safeStep])
+
+  if (!current) return null
+
+  const isTeamsStep = current.key === "clubTeams" || current.key === "teams"
+  const isLeaguesStep = current.key === "leagues"
 
   return (
     <div
@@ -546,8 +563,8 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
             <div
               key={i}
               style={{
-                width: i === step ? 20 : 6, height: 6, borderRadius: 3,
-                background: i <= step ? "var(--accent)" : "var(--border,#2a2a2a)",
+                width: i === safeStep ? 20 : 6, height: 6, borderRadius: 3,
+                background: i <= safeStep ? "var(--accent)" : "var(--border,#2a2a2a)",
                 transition: "all .25s",
               }}
             />
@@ -555,7 +572,7 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
         </div>
 
         {/* Skip (top right) */}
-        {step > 0 && (
+        {safeStep > 0 && (
           <button
             onClick={finish}
             style={{
@@ -579,7 +596,7 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
 
         {current.cta && (
           <div style={{ marginTop: 24, display: "flex", gap: 10, justifyContent: "center" }}>
-            {current.skip && step > 0 && (
+            {current.skip && safeStep > 0 && (
               <button
                 onClick={current.ctaAction}
                 style={{
@@ -588,25 +605,24 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
                   color: "var(--muted)", fontSize: "0.95rem", cursor: "pointer",
                 }}
               >
-                {selectedTeams.length === 0 && step === 1
+                {isTeamsStep && selectedTeams.length === 0
                   ? t("onboarding.skip", "Skip")
-                  : selectedLeagues.length === 0 && step === 2
+                  : isLeaguesStep && selectedLeagues.length === 0
                     ? t("onboarding.skip", "Skip")
                     : current.cta}
               </button>
             )}
             <button
               onClick={current.ctaAction}
-              disabled={step === 1 && selectedTeams.length === 0 && false}
               style={{
                 flex: 2, maxWidth: 280, padding: "14px", borderRadius: 12,
                 background: "var(--accent)", border: "none",
                 color: "#fff", fontSize: "1rem", fontWeight: 700, cursor: "pointer",
               }}
             >
-              {step === 1 && selectedTeams.length > 0
+              {isTeamsStep && selectedTeams.length > 0
                 ? `${current.cta} (${selectedTeams.length})`
-                : step === 2 && selectedLeagues.length > 0
+                : isLeaguesStep && selectedLeagues.length > 0
                   ? `${current.cta} (${selectedLeagues.length})`
                   : current.cta}
             </button>

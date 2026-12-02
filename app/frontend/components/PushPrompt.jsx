@@ -15,7 +15,7 @@ const ONBOARDING_GRACE_MS = 60 * 60 * 1000
 // Asks to enable goal alerts, optionally scoped to a favorite team.
 export default function PushPrompt({ favoriteTeamName = null, paused = false }) {
   const { t } = useTranslation()
-  const { pushEnabled } = useAppFocus()
+  const { push_enabled: pushEnabled = false } = useAppFocus()
   const { favorites } = useFavorites()
   const { supported, permission, subscribed, loading, subscribe, needsIosInstall } = usePushNotifications()
   const [visible, setVisible] = useState(false)
@@ -23,7 +23,7 @@ export default function PushPrompt({ favoriteTeamName = null, paused = false }) 
   const [errMsg,  setErrMsg]  = useState(null)
 
   useEffect(() => {
-    if (paused) return
+    if (!pushEnabled || paused) return
     if (!supported && !needsIosInstall) return
     if (permission === "denied") return
     if (subscribed) return
@@ -41,7 +41,14 @@ export default function PushPrompt({ favoriteTeamName = null, paused = false }) 
       if (claimPrompt("push")) setVisible(true)
     }, 20000)
     return () => clearTimeout(timer)
-  }, [supported, needsIosInstall, permission, subscribed, paused])
+  }, [pushEnabled, supported, needsIosInstall, permission, subscribed, paused])
+
+  useEffect(() => {
+    if ((!pushEnabled || paused) && visible) {
+      releasePrompt("push")
+      setVisible(false)
+    }
+  }, [pushEnabled, paused, visible])
 
   if (!pushEnabled) return null
   if (paused || !visible || subscribed || done) return null

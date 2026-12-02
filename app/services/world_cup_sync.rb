@@ -8,9 +8,14 @@ class WorldCupSync
   TLA_OVERRIDES = { "URY" => "URU" }.freeze
 
   def initialize(competition_code: "WC")
-    @api  = LiveScoresClient.new
     @code = competition_code
     @log  = Rails.logger
+  end
+
+  # Lazy so DB-only helpers (e.g. recalculate_standings_from_results) work
+  # without requiring APISPORTS_KEY when APP_FOCUS=clubs / free-tier ops.
+  def api
+    @api ||= LiveScoresClient.new
   end
 
   # Sync all live matches across all leagues, updating DB records matched by team name
@@ -22,7 +27,7 @@ class WorldCupSync
       return
     end
 
-    matches = @api.live_matches
+    matches = api.live_matches
     updated = 0
 
     if matches.any?
@@ -83,9 +88,9 @@ class WorldCupSync
   # so that evening fixtures in the Americas aren't missed (e.g. 02:00 UTC June 12
   # = 8 PM June 11 in Mexico City).
   def sync_today
-    today_matches = @api.matches_for_date(Date.today)
+    today_matches = api.matches_for_date(Date.today)
 
-    next_day_early = @api.matches_for_date(Date.today + 1).select do |m|
+    next_day_early = api.matches_for_date(Date.today + 1).select do |m|
       begin
         t = Time.parse(m[:kickoff_at].to_s)
         t.utc.hour < 7
@@ -139,7 +144,7 @@ class WorldCupSync
       # 24 h, so if the cache was primed while the match was still "2H" the
       # re-sync would write "live" back to the DB and leave standings broken.
       LiveScoresCache.bust_date!(d, timezones: [ "UTC" ])
-      past_matches = @api.matches_for_date(d)
+      past_matches = api.matches_for_date(d)
       past_matches
         .reject { |m| already_synced_ids.include?(m[:external_id]) }
         .each   { |m| sync_match_from_normalized(m) }
@@ -151,7 +156,7 @@ class WorldCupSync
   def sync_standings(competition = nil)
     competition ||= Competition.find_by!(code: @code)
 
-    groups = @api.league_standings(WC_LEAGUE_ID, WC_SEASON_ID)
+    groups = api.league_standings(WC_LEAGUE_ID, WC_SEASON_ID)
     if groups.empty?
       log("No standings from API — recalculating from DB results")
       recalculate_standings_from_results(competition)
@@ -186,7 +191,7 @@ class WorldCupSync
   def force_sync_dates(dates)
     dates.each do |d|
       LiveScoresCache.bust_date!(d)
-      api_matches = @api.matches_for_date(d)
+      api_matches = api.matches_for_date(d)
       log("force_sync_dates #{d}: #{api_matches.size} matches")
       api_matches.each { |m| sync_match_from_normalized(m, force: true) }
     end
@@ -209,7 +214,7 @@ class WorldCupSync
     dates.each do |d|
       LiveScoresCache.bust_date!(d)
 
-      api_matches = @api.matches_for_date(d)
+      api_matches = api.matches_for_date(d)
       log("  #{d}: #{api_matches.size} API matches")
       api_matches.each do |m|
         changed = sync_match_from_normalized(m, force: true)
@@ -242,7 +247,7 @@ class WorldCupSync
   #   bin/rails runner "WorldCupSync.new.sync_external_ids_from_api_football"
   def sync_external_ids_from_api_football
     competition = Competition.find_by!(code: @code)
-    data = @api.send(:get, "fixtures", league: WC_LEAGUE_ID, season: WC_SEASON_ID)
+    data = api.send(:get, "fixtures", league: WC_LEAGUE_ID, season: WC_SEASON_ID)
     fixtures = data.dig("response") || []
     raise "No fixtures returned from API-Football (check WC_LEAGUE_ID/WC_SEASON_ID env vars)" if fixtures.empty?
 
@@ -327,7 +332,7 @@ class WorldCupSync
   #   bin/rails runner "WorldCupSync.new.resolve_knockout_from_api"
   def resolve_knockout_from_api
     competition = Competition.find_by!(code: @code)
-    data = @api.send(:get, "fixtures", league: WC_LEAGUE_ID, season: WC_SEASON_ID)
+    data = api.send(:get, "fixtures", league: WC_LEAGUE_ID, season: WC_SEASON_ID)
     fixtures = data.dig("response") || []
     raise "No fixtures returned" if fixtures.empty?
 
@@ -472,7 +477,7 @@ class WorldCupSync
   #   bin/rails runner "WorldCupSync.new.fix_group_stage_kickoffs"
   def fix_group_stage_kickoffs
     competition = Competition.find_by!(code: @code)
-    data = @api.send(:get, "fixtures", league: WC_LEAGUE_ID, season: WC_SEASON_ID)
+    data = api.send(:get, "fixtures", league: WC_LEAGUE_ID, season: WC_SEASON_ID)
     fixtures = data.dig("response") || []
     raise "No fixtures returned" if fixtures.empty?
 

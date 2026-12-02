@@ -42,24 +42,28 @@ module Api
         team_name = standing.dig(:team, :name)
         tz = sanitize_tz(params[:tz])
         today = TZInfo::Timezone.get(tz).now.to_date
-        client = LiveScoresClient.new
 
-        raw = client.matches_for_league(league_id, from: today - 30, to: today + 30, code: code, timezone: tz)
-                  .reject { |m| AppFocus.excluded_match?(m) }
+        upcoming = []
+        recent = []
+        if FootballApiConfig.configured?
+          client = LiveScoresClient.new
+          raw = client.matches_for_league(league_id, from: today - 30, to: today + 30, code: code, timezone: tz)
+                    .reject { |m| AppFocus.excluded_match?(m) }
 
-        seen = {}
-        team_matches = raw.filter_map do |m|
-          next unless team_in_match?(m, team_name)
-          key = m[:external_id].to_s
-          next if key.blank? || seen[key]
+          seen = {}
+          team_matches = raw.filter_map do |m|
+            next unless team_in_match?(m, team_name)
+            key = m[:external_id].to_s
+            next if key.blank? || seen[key]
 
-          seen[key] = true
-          normalize_api_match(m)
+            seen[key] = true
+            normalize_api_match(m)
+          end
+
+          team_matches = refresh_club_fixtures(team_matches)
+          upcoming = team_matches.select { |m| m[:status] == "scheduled" }.sort_by { |m| m[:kickoff_at].to_s }
+          recent   = team_matches.select { |m| m[:status] == "finished" }.sort_by { |m| m[:kickoff_at].to_s }.reverse
         end
-
-        team_matches = refresh_club_fixtures(team_matches)
-        upcoming = team_matches.select { |m| m[:status] == "scheduled" }.sort_by { |m| m[:kickoff_at].to_s }
-        recent   = team_matches.select { |m| m[:status] == "finished" }.sort_by { |m| m[:kickoff_at].to_s }.reverse
 
         render json: {
           team: standing[:team].merge(slug: slug, league_code: code),
@@ -70,7 +74,7 @@ module Api
         }
       rescue => e
         Rails.logger.error("[ClubTeamsController] #{e.message}")
-        render json: { error: "error" }, status: :internal_server_error
+        render json: { error: "error" }, status: :service_unavailable
       end
 
       private
