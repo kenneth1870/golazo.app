@@ -36,7 +36,10 @@ plugin :tmp_restart
 
 # Run SolidQueue workers inside the Puma process (no separate worker service needed).
 # Only active in production; development uses the default inline adapter.
-plugin :solid_queue if ENV["RAILS_ENV"] == "production"
+#
+# SOLID_QUEUE_IN_PUMA=false keeps the web process alive when the DB blips —
+# otherwise the Solid Queue supervisor exit shuts down Puma (502s on Fly free/trial).
+plugin :solid_queue if ENV["RAILS_ENV"] == "production" && ENV.fetch("SOLID_QUEUE_IN_PUMA", "true") != "false"
 
 
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.

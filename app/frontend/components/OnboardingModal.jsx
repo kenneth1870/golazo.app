@@ -175,10 +175,11 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
     )
   }
 
+  const stepsLenRef = useRef(1)
   const goNext = () => {
     setAnimating(true)
     setTimeout(() => {
-      setStep(s => s + 1)
+      setStep(s => Math.min(s + 1, Math.max(stepsLenRef.current - 1, 0)))
       setAnimating(false)
     }, 220)
   }
@@ -494,6 +495,7 @@ export default function OnboardingModal({ onDismiss, returnFocusRef }) {
   ]
 
   const total = steps.length
+  stepsLenRef.current = total
   const safeStep = Math.min(Math.max(step, 0), Math.max(total - 1, 0))
   const current = steps[safeStep]
 
